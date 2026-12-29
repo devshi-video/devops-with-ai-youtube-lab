@@ -1,7 +1,8 @@
 set -ex
+no() { if "$@"; then echo "This should have failed: $*"; exit 1; fi; }
 cd module-05-pack-the-shop
-! ./check.sh
-cd shop; ! python3 shop.py
+no ./check.sh
+cd shop; no python3 shop.py
 echo 'flask==3.1.3' > requirements.txt
 cat > Dockerfile <<'D'
 FROM python:3.13-slim
@@ -31,7 +32,7 @@ USER shop
 CMD ["python", "shop.py"]
 D
 docker build -t quickcart:2 .
-docker run --rm quickcart:2 whoami; docker run --rm quickcart:2 ls -a; ! docker run --rm quickcart:2 cat .env
+docker run --rm quickcart:2 whoami; docker run --rm quickcart:2 ls -a; no docker run --rm quickcart:2 cat .env
 ../check.sh
 echo "=== AI version"; cp ../Dockerfile.ai /tmp/; docker build -f ../Dockerfile.ai -t quickcart:ai .
 docker run --rm quickcart:ai whoami; docker history --no-trunc quickcart:ai | grep PASSWORD

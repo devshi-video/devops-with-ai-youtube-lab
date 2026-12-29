@@ -16,7 +16,7 @@ not_root() { [ "$(inside id -u)" -ne 0 ]; }
 no_env_file() { ! inside sh -c 'find / -name ".env" -not -path "/proc/*" 2>/dev/null | grep .'; }
 no_password() { ! docker image inspect $image --format '{{json .Config.Env}}' | grep -q PASSWORD && ! docker history --no-trunc $image | grep -q practice-only; }
 exact_versions() { grep -Eq '^[Ff]lask==[0-9]' shop/requirements.txt && grep -Eq '^FROM python:3\.[0-9]+' shop/Dockerfile; }
-small() { [ "$(docker image inspect $image --format '{{.Size}}')" -lt 400000000 ]; }
+small() { [ "$(docker image inspect $image --format '{{.Size}}')" -lt 300000000 ]; }
 check "The shop opens from the box and shows ₹65" "Run it and read: docker logs shop" shop_opens
 check "It does not run as root" "Add a normal user and USER in the Dockerfile" not_root
 check "No .env file inside the image" "Add .env to shop/.dockerignore and build again" no_env_file
