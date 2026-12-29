@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 command -v git-filter-repo >/dev/null || { echo "Installing git-filter-repo ..."; pip install --quiet --user git-filter-repo || { echo "Please run: pip install git-filter-repo"; exit 1; }; }
+tools/live.sh stop
 rm -rf work; mkdir work; cd work
 OLD='shop-pass-2026'
 export GIT_CONFIG_GLOBAL="$PWD/.setup-gitconfig"
@@ -14,16 +15,11 @@ save() { git add . ; git commit -q -m "$1"; }
 git init -q --bare github.git
 git clone -q github.git setup 2>/dev/null; cd setup
 as Ravi ravi; at 26 11:00
-cat > shop.py <<'PY'
-"""Counts the customers in the shop's database."""
-import settings
-from database import connect
-
-print(f"QuickCart is open. Customers in the database: {len(connect(settings.PASSWORD))}")
-PY
+cp ../../tools/shop.py ../../tools/shop.html .
 cp ../../tools/database.py database.py
 printf 'import os\n\nSHOP_NAME = "QuickCart"\nPASSWORD = os.environ.get("DB_PASSWORD", "")\n' > settings.py
 save "Add the shop"
+mkdir ../server; cp ./*.py shop.html ../server/          # Sunita put this version on the server. It gets the password from outside
 at 28 16:20; printf '# QuickCart\n\nRun `python3 shop.py`.\n' > README.md; save "Add a README"
 at 29 21:55; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = "%s"\n' "$OLD" > settings.py; save "Fix the shop on my laptop"
 git branch asha-fix
@@ -36,4 +32,10 @@ unset GIT_CONFIG_GLOBAL; rm -f .setup-gitconfig
 git -C my-laptop config user.name >/dev/null || { git -C my-laptop config user.name "Asha"; git -C my-laptop config user.email "asha@quickcart.example"; }
 git -C my-laptop config pull.rebase false
 python3 ../tools/database.py create "$OLD"
-echo "Ready. Now run: cd work/my-laptop"
+unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_DATE
+../tools/live.sh start "$OLD"
+url="http://localhost:8000"
+[ -n "$CODESPACE_NAME" ] && url="https://$CODESPACE_NAME-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+echo
+echo "The live store is open. Visit it in your browser:  $url"
+echo "The page for the database:                         $url/database"

@@ -6,6 +6,11 @@ echo "=== warm-up from the README"
 sed -n '/^## Warm-up/,/^## Step/p' README.md | sed -n '/^```bash/,/^```/p' | sed '/^```/d' | grep -v /workspaces > /tmp/warm.sh; cat /tmp/warm.sh; bash -ex /tmp/warm.sh
 [ "$(cat ~/git-practice/prices.txt)" = "$(printf 'Notebook 65\nPen 10')" ]
 ./start.sh
+order() { curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"notebook":1,"pen":2}' localhost:$1/order; }
+database() { curl -s -w ' %{http_code}' -d "$1" localhost:8000/database; }
+curl -fs -H 'Accept: text/html' localhost:8000 | grep -q 'id="checkout"'
+order 8000 | grep -q ' 200'; database wrong | grep -q ' 403'
+database shop-pass-2026 | tee /tmp/d; grep -q '3 customers' /tmp/d
 no python3 stranger.py
 no ./check.sh
 cd work/my-laptop
@@ -14,10 +19,13 @@ git log -p -- settings.py
 python3 ../../tools/database.py change-password | tee /tmp/new
 echo "DB_PASSWORD=$(grep '^shop-' /tmp/new)" > .env
 python3 ../../stranger.py
+database shop-pass-2026 | grep -q " 403"; database "$(grep "^shop-" /tmp/new)" | grep -q "3 customers"; order 8000 | grep -q " 200"
+no python3 shop.py --check
 no git merge origin/asha-fix
 sed -i -e '/^<<<<<<<\|^=======\|^>>>>>>>/d' -e '/PASSWORD = ""/d' settings.py; cat settings.py
 git add settings.py; git commit -m "Read the password from the environment"; git push
-export $(cat .env); python3 shop.py
+export $(cat .env); python3 shop.py --check
+python3 shop.py & sleep 2; curl -fs -H 'Accept: text/html' localhost:8001 | grep -q 'my laptop'; order 8001 | grep -q ' 200'; kill %1; wait || true
 printf '.env\n__pycache__/\n' > .gitignore; git status --short
 git add .gitignore; git commit -m "Ignore .env"; git push
 cd ..; git clone github.git clean; cd clean
@@ -26,3 +34,4 @@ git filter-repo --replace-text ../old-passwords.txt
 git remote add origin ../github.git; git push --force --all
 cd ../my-laptop; git fetch; git reset --hard origin/main
 cd ../..; python3 stranger.py; ./check.sh
+order 8000 | grep -q " 200"; ./stop.sh; sleep 1; no curl -fs localhost:8000

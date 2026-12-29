@@ -2,6 +2,20 @@
   "name": "Module 4: Exposed Database Credentials",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "postCreateCommand": "pip install --user git-filter-repo",
+  "forwardPorts": [
+    8000,
+    8001
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "QuickCart, the live store",
+      "onAutoForward": "notify"
+    },
+    "8001": {
+      "label": "QuickCart on my laptop",
+      "onAutoForward": "notify"
+    }
+  },
   "customizations": {
     "codespaces": {
       "openFiles": [
