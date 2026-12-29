@@ -13,6 +13,13 @@ echo "=== warm-up from the README"
 sed -n '/^## Warm-up/,/^## Step/p' README.md | sed -n '/^```bash/,/^```/p' | sed '/^```/d' > /tmp/warm.sh; cat /tmp/warm.sh; docker exec -i -u asha -w /home/asha quickcart-server bash -ex < /tmp/warm.sh
 on '[ "$(ls practice)" = note.txt ]'
 no on './check.sh'
+echo "=== AI can look"
+ai() { echo "+ ai: $*"; docker exec -u ai-reader -w /srv/quickcart quickcart-server "$@"; }
+ai grep ERROR logs/app.log; ai df -h . | grep 100%; ai ls -l logs; ai cat settings.conf; ai sudo -n open-files | tee /tmp/open; grep -q debug.log /tmp/open
+echo "=== AI cannot change"
+no ai rm -f logs/debug.log; no ai truncate -s 0 logs/debug.log; no ai sed -i s/on/off/ settings.conf; no ai pkill -f shop.py
+no ai sudo -n truncate -s 0 logs/debug.log; no ai sudo -n service quickcart restart; no ai sudo -n open-files -h; no ai sudo -n lsof; no ai cat /home/asha/check.sh; no ai cat /opt/quickcart/fill-disk.sh
+ai ls -l logs/debug.log; curl -fs localhost:8000
 echo "=== without sudo"; no on 'truncate -s 0 /srv/quickcart/logs/debug.log'
 echo "=== the wrong way: rm"
 on 'sudo rm /srv/quickcart/logs/debug.log; df -h /srv/quickcart; sudo lsof +L1'

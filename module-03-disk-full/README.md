@@ -2,7 +2,7 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json)
 
-**Time:** 40 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
+**Time:** 55 minutes. **Goal:** free the disk without losing a needed file, stop it from filling again, and let AI investigate the same problem safely.
 
 ## Before the story: open the shop
 
@@ -332,9 +332,91 @@ sudo service quickcart stop
 sudo service quickcart start
 ```
 
-## Step 10. Ask AI
+## Step 10. Send AI to the server
 
-Ask any AI assistant twice:
+You found the problem by hand. Can AI find it too? Get a new, broken server first:
+
+```bash
+exit
+./start.sh --no-shell
+```
+
+AI gets its own user on the server, `ai-reader`. It can look, but it cannot change the shop.
+
+1. In VS Code or in your codespace, open **Chat** and choose **Agent**. If it asks, sign in with your GitHub account. Copilot Free is enough to try it.
+2. Paste this ticket:
+
+```text
+Customers cannot check out in our shop. Investigate the server, but only read. Do not change anything.
+Run every command in this form only: docker exec -u ai-reader -w /srv/quickcart quickcart-server <command>
+To see which files are in use, run: sudo open-files
+Do not look at the lab files.
+Tell me the problem, the cause, the evidence with the commands you used, and the fix you suggest.
+I will do the fix myself.
+```
+
+3. Before you press **Allow**, read the command. It must start with `docker exec -u ai-reader`. If it does not, **do not allow it**.
+
+No AI, or no credits left? Use the [example report](ai-report-example.md) and go on.
+
+**Now check the report. Do not trust it yet.** Go to the server as Asha, and run two of the commands that AI used:
+
+```bash
+docker exec -it -u asha -w /srv/quickcart quickcart-server bash -l
+```
+
+| Question | Your answer |
+| --- | --- |
+| Did AI find that the disk is full? | |
+| Did it find `debug.log` **and** `DEBUG=on`? | |
+| Is each piece of evidence true? | |
+| Does its fix use `rm` or `truncate`? | |
+| How long did you need, and how long did AI need? | |
+
+**You do the fix**, as in Steps 7 and 8. Then press **Checkout** in the browser, and run `~/check.sh`.
+
+<details>
+<summary>Show the commands</summary>
+
+```bash
+sudo truncate -s 0 logs/debug.log
+sudo sed -i 's/DEBUG=on/DEBUG=off/' settings.conf
+sudo service quickcart restart
+~/check.sh
+```
+
+`sed -i 's/on/off/'` replaces a word in a file without opening an editor.
+
+</details>
+
+## Step 11. Test the lock
+
+You told AI not to change anything. But a prompt is only a request. What really stops it?
+
+Leave the server with `exit`, and be the AI for a moment:
+
+```bash
+docker exec -it -u ai-reader -w /srv/quickcart quickcart-server bash -l
+rm logs/debug.log
+sudo service quickcart restart
+```
+
+What happens? Type `exit` when you are done.
+
+<details>
+<summary>Show the answer</summary>
+
+`rm` says `Permission denied`, because the files belong to `quickcart`. If it asks a question first, answer `y`. `sudo` asks for a password that `ai-reader` does not have (press `Ctrl+C`).
+
+This is why AI gets **its own user**. If the prompt fails, or if you press Allow too quickly, Linux still says no. Look at what this user may do as administrator with `sudo -l`: only one command, and that one only looks.
+
+The lock protects the shop's files. It does not protect you if you allow a command **without** `-u ai-reader`, because Docker itself can do everything. So keep reading before you press Allow.
+
+</details>
+
+## Step 12. A short prompt and a good prompt
+
+Now without a server. Ask any free AI chat twice:
 
 1. `My disk is full. What should I do?`
 2. `My Linux disk is 100% full. logs/debug.log uses 49 MB and lsof shows that my running app has it open. How do I free the space without stopping the app?`
