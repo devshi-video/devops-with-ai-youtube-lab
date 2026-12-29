@@ -12,7 +12,7 @@ if PORT != 8000: PAGE = PAGE.replace("<b>QuickCart</b>", "<b>QuickCart (my lapto
 DATABASE_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuickCart database</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;color:#1c2733;max-width:560px;margin:40px auto;padding:0 20px}h1{color:#0b4f6c;font-size:26px}
 input,button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #8795a1}button{background:#0b4f6c;color:#fff;font-weight:600;border:0;cursor:pointer}
-#result{white-space:pre-line;margin-top:20px;padding:14px;border-radius:8px;border:2px solid}#result:empty{display:none}.bad{background:#fdecea;border-color:#c62828}.open{background:#fff8e8;border-color:#d9822b}</style>
+#result{white-space:pre-line;margin-top:20px;padding:14px;border-radius:8px;border:2px solid}#result:empty{display:none}#result.bad{background:#fdecea;border-color:#c62828}#result.open{background:#fff8e8;border-color:#d9822b}</style>
 <h1>QuickCart database</h1><p>Only for Meera and Sunita.</p>
 <form><label>Password <input id="password" autocomplete="off"></label> <button>Open</button></form><div id="result" role="alert"></div>
 <script>document.querySelector("form").addEventListener("submit", async event => {
