@@ -25,10 +25,10 @@ cp ../../tools/database.py database.py
 printf 'import os\n\nSHOP_NAME = "QuickCart"\nPASSWORD = os.environ.get("DB_PASSWORD", "")\n' > settings.py
 save "Add the shop"
 at 28 16:20; printf '# QuickCart\n\nRun `python3 shop.py`.\n' > README.md; save "Add a README"
-at 28 21:55; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = "%s"\n' "$OLD" > settings.py; save "Fix the shop on my laptop"
+at 29 21:55; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = "%s"\n' "$OLD" > settings.py; save "Fix the shop on my laptop"
 git branch asha-fix
-at 29 08:10; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = ""\n' > settings.py; save "Remove the password"
-git checkout -q asha-fix; as Asha asha; at 29 08:15
+at 30 08:10; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = ""\n' > settings.py; save "Remove the password"
+git checkout -q asha-fix; as Asha asha; at 30 08:15
 printf 'import os\n\nSHOP_NAME = "QuickCart"\nPASSWORD = os.environ["DB_PASSWORD"]\n' > settings.py; save "Read the password from the environment"
 git push -q origin main asha-fix; cd ..; rm -rf setup
 git clone -q github.git my-laptop
