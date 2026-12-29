@@ -2,13 +2,68 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json)
 
-**Time:** 45 minutes. **Goal:** make one image that opens the shop on any machine, and make it safe.
+**Time:** 45 minutes. **Goal:** open the store on any machine from one image, and make that image safe.
+
+## Before the story: get the shop
+
+Do this first. Docker must be running.
+
+**1. Open a terminal.** Use the Codespaces button above, or your own machine. If you cloned the labs before, run `git pull` first, and close the shops of the other labs.
+
+**2. Go to the shop and look at the files:**
+
+```bash
+cd module-05-pack-the-shop/shop
+ls
+```
+
+```text
+env.example  prices.py  shop.html  shop.py
+```
+
+This is everything that the team has on GitHub. The setup is ready, and the story can start.
 
 ## The ticket
 
 > "I cloned the entire repository, yet the store does not start on my laptop."
 
-The shop is in the folder `shop`. This time, no file is missing.
+You are Asha. The shop is in the folder `shop`, and this time no file is missing.
+
+## Step 1. See the problem
+
+Try to open the shop, exactly as Ravi told you:
+
+```bash
+python3 shop.py
+```
+
+```text
+ModuleNotFoundError: No module named 'flask'
+```
+
+Now ask for the address, and open it in your browser:
+
+```bash
+../address.sh
+```
+
+```text
+Address of the shop:  http://localhost:8000
+The shop does not answer.
+```
+
+The browser shows an error page. In Lab 4, this store was open and took orders. Here, on another laptop, there is nothing.
+
+In Lab 1 the missing thing was our own file. Is it the same this time?
+
+<details>
+<summary>Show the answer</summary>
+
+No. `flask` is a **library**: code written by other people, which helps to build web pages. Ravi installed it on his laptop months ago and never wrote it down. Git shares our files, not what is installed on Ravi's machine.
+
+</details>
+
+Keep the browser tab open. At the end, the store must open in it.
 
 ## Warm-up. Your first container
 
@@ -33,27 +88,6 @@ After `docker stop`, the first list is empty, but `web` is still in the second o
 <summary>Show the answer</summary>
 
 `docker ps` shows only running containers. `docker ps -a` shows all of them. A stopped container stays on your machine until you remove it with `docker rm`.
-
-</details>
-
-## Step 1. See it fail
-
-```bash
-cd module-05-pack-the-shop/shop
-ls
-python3 shop.py
-```
-
-```text
-ModuleNotFoundError: No module named 'flask'
-```
-
-In Lab 1 the missing thing was our own file. Is it the same this time?
-
-<details>
-<summary>Show the answer</summary>
-
-No. `flask` is a **library**: code written by other people, which helps to build web pages. Ravi installed it on his laptop months ago and never wrote it down. Git shares our files, not what is installed on Ravi's machine.
 
 </details>
 
@@ -134,13 +168,21 @@ Now it says `Up`.
 
 </details>
 
-Open port 8000: in a codespace, use the **Ports** tab; on your laptop, go to <http://localhost:8000>. You should see **Notebook: ₹65**. Or type `curl localhost:8000`.
+**Now reload the browser tab from Step 1.** The store is open. Search for `note`, add it to the cart, and press **Checkout**:
 
-The line at the bottom says `user root`. Remember that for Step 5.
+> Order saved. Thank you!
+
+You installed neither Python nor flask for it. The shop wrote your order into its log, so you can see it from outside the box:
+
+```bash
+docker logs shop
+```
+
+The line at the bottom of the page says `user root`. Remember that for Step 5.
 
 ## Step 4. Change one price and pack again
 
-Meera wants the pen at 12 rupees. Change `PEN = 10` to `PEN = 12` in `prices.py`, and build again:
+Look at the pen in the store: it costs ₹10. Meera wants it at 12 rupees. Change `PEN = 10` to `PEN = 12` in `prices.py`, and build again:
 
 ```bash
 docker build -t quickcart:1 .
@@ -153,12 +195,14 @@ It is much faster. Look for the word `CACHED` in the output. Which step was **no
 
 `pip install` was not done again, because `requirements.txt` did not change. Docker repeats only the first changed line and everything after it. That is why we copy `requirements.txt` first and the rest later.
 
-The running shop still shows 10, because it was started from the old image. Replace it:
+Reload the store. The pen still costs ₹10, because the running shop was started from the old image. Replace it:
 
 ```bash
 docker rm -f shop
 docker run -d --name shop -p 8000:8000 --env-file .env quickcart:1
 ```
+
+Reload again: ₹12.
 
 </details>
 
@@ -220,6 +264,10 @@ docker run --rm quickcart:2 cat .env
 ```
 
 `whoami` now says `shop`, and `cat` says `No such file or directory`.
+
+**Look as a customer once more.** Reload the store: the line at the bottom says `user shop`. Order something. Checkout still works, so the safe box is as good as the first one.
+
+> The orders are inside the container. When you remove it, they are gone. A real shop needs a database outside the box, and that is Module 6.
 
 ## Final result
 

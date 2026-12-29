@@ -2,16 +2,53 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json)
 
-**Time:** 40 to 45 minutes. **Goal:** make a leaked password useless, then clean it from the history.
+**Time:** 40 to 45 minutes. **Goal:** see what a stranger can do with a leaked password, make it useless, and clean it from the history.
+
+## Before the story: open the shop
+
+Do this first, so that you have a real shop to work on. Everything stays on your machine. The password and the customers are not real.
+
+**1. Open a terminal.** Use the Codespaces button above, or your own machine. If you cloned the labs before, run `git pull` first.
+
+**2. Start the store:**
+
+```bash
+cd module-04-leaked-password
+./start.sh
+```
+
+```text
+The live store is open. Visit it in your browser:  http://localhost:8000
+The page for the database:                         http://localhost:8000/database
+```
+
+**3. Open the first address in your browser.** `Ctrl` + click on it. In a codespace the address is longer. Put a notebook in the cart and press **Checkout**. It says **Order saved. Thank you!**
+
+The setup is ready, and the story can start. Keep this browser tab open.
 
 ## The ticket
 
 > "Our database password was pushed to GitHub last night. Ravi removed it from the file this morning. Is our system secure now?"
 
-Everything happens inside the folder `work`. `github.git` plays the part of GitHub, so you do not push anything to the internet. The password and the customers are not real.
+## Step 1. See the problem
+
+The store works, as you just saw. Customers notice nothing. That is what makes this ticket dangerous.
+
+Now open the second address, the one that ends with `/database`. Here Meera and Sunita see the customers. It asks for a password. Type any word.
+
+It says **Wrong password.** Good. And in the newest file, the password is gone:
+
+```bash
+cat work/my-laptop/settings.py
+```
+
+So, are we safe? Decide now: yes or no. Then find out.
+
+The folder `work` holds everything. `github.git` plays the part of GitHub, so you do not push anything to the internet:
 
 | Folder | What it plays |
 | --- | --- |
+| `work/server` | The server with the live store |
 | `work/github.git` | The shared copy on GitHub |
 | `work/my-laptop` | Your own copy |
 
@@ -56,50 +93,60 @@ git log --oneline
 Go back to the lab folder. In a codespace:
 
 ```bash
-cd /workspaces/devops-with-ai-youtube-lab
+cd /workspaces/devops-with-ai-youtube-lab/module-04-leaked-password
 ```
 
-On your laptop, go to the folder where you cloned the labs.
+On your laptop, go to `module-04-leaked-password` in the folder where you cloned the labs.
 
-## Step 1. Start, and meet the stranger
+## Step 2. Be the stranger
 
-```bash
-cd module-04-leaked-password
-./start.sh
-python3 stranger.py
-```
-
-The stranger copies the repository, finds the password and reads the customer list:
-
-```text
-Stranger: I found this password: shop-pass-2026
-Stranger: I AM IN. I can see 3 customers:
-```
-
-But Ravi removed the password this morning. So where did the stranger find it?
-
-## Step 2. Look into the history
+Anybody who can open the repository can copy it. Look at it as a stranger would:
 
 ```bash
 cd work/my-laptop
-cat settings.py
 git log --oneline
 ```
 
-The file is clean now, but there are several older commits. Show what changed in `settings.py` in each one:
+The newest file is clean, but there are several older commits. Show what changed in `settings.py` in each one:
 
 ```bash
 git log -p -- settings.py
 ```
 
-Press `q` to leave. A line with `-` was removed, and a line with `+` was added. In which commit did the password arrive?
+Press `q` to leave. A line with `-` was removed, and a line with `+` was added. Can you find a password?
 
 <details>
 <summary>Show the answer</summary>
 
-In **Fix the shop on my laptop**, at 21:55. Ravi's next commit removed it from the newest version only. The older commit still holds it, and everybody who has the repository can read it.
+```text
++PASSWORD = "shop-pass-2026"
+```
+
+It arrived in **Fix the shop on my laptop**, at 21:55. Ravi's next commit removed it from the newest version only. The older commit still holds it.
 
 </details>
+
+**Now use it.** Go to the `/database` page in your browser, type the password that you found, and press **Open**.
+
+<details>
+<summary>Show what you should see</summary>
+
+```text
+Open. 3 customers:
+Anita, 98xxxxxx01
+Farhan, 98xxxxxx02
+Lakshmi, 98xxxxxx03
+```
+
+You are in, and you never worked at QuickCart. The answer to Meera is **no, we are not safe**.
+
+</details>
+
+A real stranger does not read the history by hand. A program does it in a second:
+
+```bash
+python3 ../../stranger.py
+```
 
 ## Step 3. First, change the password
 
@@ -115,7 +162,9 @@ It shows a new password. Copy it and save it in a file called `.env`. Put your o
 echo "DB_PASSWORD=paste-the-new-password-here" > .env
 ```
 
-Try the stranger again:
+**Now be the stranger again.** Go to the `/database` page, reload it, and type the old password, `shop-pass-2026`.
+
+It says **Wrong password.** The program has no luck either:
 
 ```bash
 python3 ../../stranger.py
@@ -133,9 +182,11 @@ The password is still in the history, but it opens nothing. The danger is over. 
 
 </details>
 
+**And the customers?** Go to the store and order a pen. It still says **Order saved. Thank you!** Sunita gave the new password to the live store at the same moment, so nobody noticed anything.
+
 ## Step 4. Two people fixed the same line
 
-The shop itself is broken now:
+The live store works, but the copy on your laptop does not start any more:
 
 ```bash
 python3 shop.py
@@ -198,7 +249,11 @@ python3 shop.py
 
 ```text
 QuickCart is open. Customers in the database: 3
+Visit it in your browser:  http://localhost:8001
+Press Ctrl+C to close it.
 ```
+
+Open this address too. It is the same store, on your laptop, and **Checkout** works. The password is now in `.env`, and not in the code. Press `Ctrl+C` in the terminal to go on.
 
 ## Step 5. Make sure it cannot happen again
 
@@ -287,14 +342,19 @@ The first step must be: **change the password**. An answer that starts with dele
 
 </details>
 
-## Do the lab again
+## When you finish
 
-Run `./start.sh`. It makes a new `work` folder.
+```bash
+./stop.sh
+```
+
+To do the lab again, run `./start.sh`. It makes a new `work` folder and opens the store again.
 
 **If you see an error**
 
 | Message | What to do |
 | --- | --- |
+| `The live store did not start` | Another shop uses port 8000. Run `./stop.sh` in `module-03-disk-full`, or `docker rm -f shop` for Lab 5 |
 | `KeyError: 'DB_PASSWORD'` | Run `export $(cat .env)` in `work/my-laptop` |
 | `Merging is not possible because you have unmerged files` | Finish Step 4: edit, `git add`, `git commit` |
 | `filter-repo` is not a git command | Run `pip install git-filter-repo`, then try again |
