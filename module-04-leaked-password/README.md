@@ -34,9 +34,9 @@ The setup is ready, and the story can start. Keep this browser tab open.
 
 The store works, as you just saw. Customers notice nothing. That is what makes this ticket dangerous.
 
-Now open the second address, the one that ends with `/database`. Here Meera and Sunita see the customers. It asks for a password. Type any word.
+Now open the second address, the one that ends with `/database`. Here Meera and Sunita see the customers. It asks for a password. Type any word, for example `test-23`.
 
-It says **Wrong password.** Good. And in the newest file, the password is gone:
+It says **Wrong password**, and that is correct. You will find the real one in Step 2. And in the newest file, the password is gone:
 
 ```bash
 cat work/my-laptop/settings.py
