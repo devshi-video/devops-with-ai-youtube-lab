@@ -1,4 +1,4 @@
-# Lab 2. Set up your machine
+# Lab 2. Onboarding Setup Issues - Set up your machine
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-02%2Fdevcontainer.json)
 

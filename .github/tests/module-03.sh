@@ -5,6 +5,9 @@ on() { echo "+ $*"; docker exec -u asha -w /home/asha quickcart-server bash -lc 
 ./start.sh --no-shell
 on 'df -h /srv/quickcart; ls -l /srv/quickcart; cd /srv/quickcart; du -sh * | sort -h; du -sh logs/*; stat -c "%s %n" data/orders.csv; tail -n 5 logs/app.log; grep ERROR logs/app.log'
 on 'curl -s localhost:8000; curl -s -X POST localhost:8000/order; ps aux | grep shop.py; sudo lsof /srv/quickcart/logs/debug.log; ss -ltn; sudo ss -ltnp'
+echo "=== warm-up from the README"
+sed -n '/^## Warm-up/,/^## Step/p' README.md | sed -n '/^```bash/,/^```/p' | sed '/^```/d' > /tmp/warm.sh; cat /tmp/warm.sh; docker exec -i -u asha -w /home/asha quickcart-server bash -ex < /tmp/warm.sh
+on '[ "$(ls practice)" = note.txt ]'
 no on './check.sh'
 echo "=== without sudo"; no on 'truncate -s 0 /srv/quickcart/logs/debug.log'
 echo "=== the wrong way: rm"

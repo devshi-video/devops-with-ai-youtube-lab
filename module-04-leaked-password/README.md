@@ -1,12 +1,12 @@
-# Lab 4. A password was pushed to GitHub
+# Lab 4. Exposed Database Credentials - A password was pushed to GitHub
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json)
 
-**Time:** 30 to 40 minutes. **Goal:** make a leaked password useless, then clean it from the history.
+**Time:** 40 to 45 minutes. **Goal:** make a leaked password useless, then clean it from the history.
 
 ## The ticket
 
-> "The database password was pushed to GitHub last night. Ravi removed it this morning. Are we safe now?"
+> "Our database password was pushed to GitHub last night. Ravi removed it from the file this morning. Is our system secure now?"
 
 Everything happens inside the folder `work`. `github.git` plays the part of GitHub, so you do not push anything to the internet. The password and the customers are not real.
 
@@ -14,6 +14,52 @@ Everything happens inside the folder `work`. `github.git` plays the part of GitH
 | --- | --- |
 | `work/github.git` | The shared copy on GitHub |
 | `work/my-laptop` | Your own copy |
+
+## Warm-up. Your first repository
+
+New to Git? Do this first. It makes a small repository of your own:
+
+```bash
+cd ~
+mkdir git-practice
+cd git-practice
+git init -b main
+echo "Notebook 65" > prices.txt
+git status
+git add prices.txt
+git commit -m "Add the notebook price"
+git switch -c add-pen
+echo "Pen 10" >> prices.txt
+git add prices.txt
+git commit -m "Add the pen price"
+git switch main
+cat prices.txt
+```
+
+If Git asks who you are, run the two `git config` commands that it shows, with your own name and email, and commit again.
+
+Where is the pen? Bring it to `main`:
+
+<details>
+<summary>Show the answer</summary>
+
+The pen is on the branch `add-pen`. Merge it:
+
+```bash
+git merge add-pen
+cat prices.txt
+git log --oneline
+```
+
+</details>
+
+Go back to the lab folder. In a codespace:
+
+```bash
+cd /workspaces/devops-with-ai-youtube-lab
+```
+
+On your laptop, go to the folder where you cloned the labs.
 
 ## Step 1. Start, and meet the stranger
 

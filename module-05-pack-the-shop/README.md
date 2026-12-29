@@ -1,14 +1,40 @@
-# Lab 5. Pack the shop in a box
+# Lab 5. Environment Inconsistencies - Pack the shop in a box
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json)
 
-**Time:** 40 minutes. **Goal:** make one image that opens the shop on any machine, and make it safe.
+**Time:** 45 minutes. **Goal:** make one image that opens the shop on any machine, and make it safe.
 
 ## The ticket
 
-> "I took all the files from GitHub. The shop still does not start on my laptop."
+> "I cloned the entire repository, yet the store does not start on my laptop."
 
 The shop is in the folder `shop`. This time, no file is missing.
+
+## Warm-up. Your first container
+
+New to Docker? Do this first. `nginx` is a small web server that is already packed for you:
+
+```bash
+docker pull nginx
+docker images
+docker run -d --name web -p 8080:80 nginx
+docker ps
+curl localhost:8080
+docker logs web
+docker stop web
+docker ps
+docker ps -a
+docker rm web
+```
+
+After `docker stop`, the first list is empty, but `web` is still in the second one. Why?
+
+<details>
+<summary>Show the answer</summary>
+
+`docker ps` shows only running containers. `docker ps -a` shows all of them. A stopped container stays on your machine until you remove it with `docker rm`.
+
+</details>
 
 ## Step 1. See it fail
 

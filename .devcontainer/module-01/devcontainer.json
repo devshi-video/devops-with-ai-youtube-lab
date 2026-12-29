@@ -1,5 +1,5 @@
 {
-  "name": "Module 1: the price change",
+  "name": "Module 1: Understanding DevOps and AI's Role",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "forwardPorts": [8000],
   "portsAttributes": { "8000": { "label": "QuickCart shop", "onAutoForward": "notify" } },

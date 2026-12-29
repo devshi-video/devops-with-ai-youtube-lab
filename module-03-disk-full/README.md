@@ -1,12 +1,12 @@
-# Lab 3. The disk is full
+# Lab 3. Server Storage Exhausted - The disk is full
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json)
 
-**Time:** 30 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
+**Time:** 35 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
 
 ## The ticket
 
-> "Customers can see the shop, but nobody can place an order. The log says: No space left on device."
+> "Shoppers can browse the store, yet checkout is completely broken."
 
 You are Asha. Sunita is on leave, so today the server is yours. The practice server runs in a container on your machine, with its own very small disk. You cannot break anything real.
 
@@ -32,6 +32,32 @@ curl -X POST localhost:8000/order
 ```
 
 The first one shows the shop. The second one tries to place an order, and it fails.
+
+## Warm-up. Your first Linux commands
+
+New to Linux? Do this first. You are in your own home folder, so nothing in the shop can break. Before each command, guess what it will show:
+
+```bash
+pwd
+mkdir practice
+cd practice
+echo "hello" > note.txt
+cat note.txt
+cp note.txt copy.txt
+mv copy.txt old.txt
+ls -l
+rm old.txt
+cd ..
+```
+
+Which files are in `practice` now?
+
+<details>
+<summary>Show the answer</summary>
+
+Only `note.txt`. `cp` made `copy.txt`, `mv` gave it the name `old.txt`, and `rm` deleted it.
+
+</details>
 
 ## Step 2. Look around
 
