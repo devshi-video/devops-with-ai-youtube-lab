@@ -52,7 +52,7 @@ Address of the shop:  http://localhost:8000
 The shop does not answer.
 ```
 
-The browser shows an error page. In Lab 4, this store was open and took orders. Here, on another laptop, there is nothing.
+The browser shows an error page. **Both errors are correct at this point.** You will fix them in Steps 2 and 3. In Lab 4, this store was open and took orders. Here, on another laptop, there is nothing.
 
 In Lab 1 the missing thing was our own file. Is it the same this time?
 
