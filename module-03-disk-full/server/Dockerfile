@@ -6,7 +6,7 @@ RUN useradd --system --home-dir /srv/quickcart --shell /usr/sbin/nologin quickca
  && useradd --create-home --shell /bin/bash asha \
  && echo "asha ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/asha
 COPY quickcart.service.sh /etc/init.d/quickcart
-COPY shop.py /opt/quickcart/shop.py
+COPY shop.py shop.html /opt/quickcart/
 COPY fill-disk.sh /opt/quickcart/fill-disk.sh
 COPY check.sh /home/asha/check.sh
 RUN chmod 755 /etc/init.d/quickcart /opt/quickcart/fill-disk.sh /home/asha/check.sh && chown asha:asha /home/asha/check.sh

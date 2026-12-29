@@ -2,36 +2,75 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json)
 
-**Time:** 35 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
+**Time:** 40 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
 
-## The ticket
+## Before the story: open the shop
 
-> "Shoppers can browse the store, yet checkout is completely broken."
+Do this first, so that you have a real shop to work on. It runs on a practice server on your machine, with its own very small disk. You cannot break anything real.
 
-You are Asha. Sunita is on leave, so today the server is yours. The practice server runs in a container on your machine, with its own very small disk. You cannot break anything real.
+**1. Open a terminal.** Use the Codespaces button above, or clone this repository on your laptop. Docker must be running.
 
-## Step 1. Go to the server
+**2. Start the shop:**
 
 ```bash
 cd module-03-disk-full
 ./start.sh
 ```
 
-The last lines should look like this. `asha@quickcart-server` tells you who and where you are:
+The first time takes a minute or two. The last lines should look like this:
 
 ```text
+The shop is open. Visit it in your browser:  http://localhost:8000
+
 Ready. You are now on the server as asha. Type exit to leave.
 asha@quickcart-server:~$
 ```
 
-Now see the problem as a customer:
+**3. Open the address in your browser.** `Ctrl` + click on it in the terminal. In a codespace the address is longer, and it ends with `app.github.dev`.
+
+You should see QuickCart with six products. The setup is ready, and the story can start. **Keep this browser tab and this terminal open.** You need both until the end.
+
+## The ticket
+
+> "Shoppers can browse the store, yet checkout is completely broken."
+
+You are Asha. Sunita is on leave, so today the server is yours.
+
+## Step 1. See the problem as a customer
+
+Never start with the server. First check what the customer sees. In the browser:
+
+1. Look at the products.
+2. Search for `note`.
+3. Press **Add to cart**.
+4. Press **Checkout**.
+
+What works, and what does not?
+
+<details>
+<summary>Show the answer</summary>
+
+| What you did | Result |
+| --- | --- |
+| Open the shop | Works |
+| Search | Works |
+| Add to cart | Works |
+| **Checkout** | **Sorry, we could not save your order. (Error 500)** |
+
+Meera is right. Error 500 means that something went wrong on the **server**, not in your browser. So that is where we look.
+
+</details>
+
+Leave the notebook in the cart. You will need it again.
+
+Now go to the terminal. `asha@quickcart-server` tells you who and where you are. You can ask the shop from here too, without a browser:
 
 ```bash
 curl localhost:8000
 curl -X POST localhost:8000/order
 ```
 
-The first one shows the shop. The second one tries to place an order, and it fails.
+The first command opens the shop. The second one tries to order, and you get the same message as in the browser.
 
 ## Warm-up. Your first Linux commands
 
@@ -198,13 +237,15 @@ df -h /srv/quickcart
 
 </details>
 
-Can customers order again?
+**Can customers order again?** Go back to the browser. The notebook is still in your cart. Press **Checkout**:
+
+> Order saved. Thank you!
+
+This is what Meera was waiting for. Your order is now on the server too:
 
 ```bash
-curl -X POST localhost:8000/order
+tail -n 1 data/orders.csv
 ```
-
-You should see `Order saved. Thank you!`
 
 ## Step 8. Fix the cause, not only the symptom
 
@@ -320,6 +361,7 @@ exit
 | --- | --- |
 | `Cannot connect to the Docker daemon` | Start Docker. In a new codespace, wait one minute and try again |
 | `port is already allocated` | Something else uses port 8000. Close the shop from Lab 1 with `Ctrl+C` |
+| The browser says `This site can't be reached` | Run `./start.sh` again and wait for the address. In a codespace, use the address from the terminal, not `localhost` |
 | `./start.sh: No such file or directory` | You are still on the server. Type `exit` first |
 
 ## What you learned

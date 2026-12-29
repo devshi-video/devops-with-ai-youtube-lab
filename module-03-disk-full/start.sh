@@ -9,6 +9,12 @@ docker run -d --init --name quickcart-server --hostname quickcart-server --cap-a
   --tmpfs /srv/quickcart:size=60m,mode=755 -p 8000:8000 quickcart-server >/dev/null
 docker exec quickcart-server /opt/quickcart/fill-disk.sh
 docker exec quickcart-server service quickcart start >/dev/null
+for n in 1 2 3 4 5 6 7 8 9 10; do curl -fs -o /dev/null localhost:8000 && break; sleep 1; done
+url="http://localhost:8000"
+[ -n "$CODESPACE_NAME" ] && url="https://$CODESPACE_NAME-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+echo
+echo "The shop is open. Visit it in your browser:  $url"
+echo
 [ "$1" = "--no-shell" ] && exit 0
 echo "Ready. You are now on the server as asha. Type exit to leave."
 docker exec -it -u asha -w /home/asha quickcart-server bash -l || true

@@ -1,10 +1,12 @@
 """The QuickCart shop. It runs on port 8000 and keeps its files in /srv/quickcart."""
-import threading, time
+import json, threading, time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HOME = Path("/srv/quickcart")
+PAGE = Path(__file__).with_name("shop.html").read_text(encoding="utf-8")
+PRICES = {"notebook": 65, "pen": 10, "pencil": 5, "eraser": 8, "ruler": 15, "marker": 25}      # the same prices are in shop.html
 settings = dict(line.split("=", 1) for line in (HOME / "settings.conf").read_text().splitlines() if "=" in line)
 DEBUG = settings.get("DEBUG", "off").strip() == "on"
 debug_log = open(HOME / "logs/debug.log", "a") if DEBUG else None     # stays open while the shop runs
@@ -29,14 +31,24 @@ def visitors():
         time.sleep(1)
 
 class Shop(BaseHTTPRequestHandler):
-    def answer(self, code, text):
+    def answer(self, code, text, kind="plain"):
         body = (text + "\n").encode()
-        self.send_response(code); self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_response(code); self.send_header("Content-Type", f"text/{kind}; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
-    def do_GET(self): self.answer(200, "QuickCart is open. Notebook: ₹65")
+    def do_GET(self):
+        if self.path.split("?")[0] != "/": return self.answer(404, "This page does not exist.")
+        if "text/html" in self.headers.get("Accept", ""): return self.answer(200, PAGE, "html")      # a browser
+        self.answer(200, "QuickCart is open. Notebook: ₹65")                                         # curl
     def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         try:
-            with open(HOME / "data/orders.csv", "a") as f: f.write(f"{now()},notebook,1,65\n")
+            cart = json.loads(body) if body else {"notebook": 1}                                     # curl sends no cart
+            order = "".join(f"{now()},{item},{int(qty)},{PRICES[item] * int(qty)}\n" for item, qty in cart.items())
+            if not order: raise ValueError
+        except (ValueError, KeyError, TypeError, AttributeError): return self.answer(400, "This order is not complete.")
+        try:
+            with open(HOME / "data/orders.csv", "a") as f: f.write(order)
         except OSError as error:
             app_log(f"ERROR could not save order: {error.strerror}")
             return self.answer(500, "Sorry, we could not save your order.")
