@@ -10,6 +10,8 @@ order() { curl -s -w ' %{http_code}' -H 'Content-Type: application/json' -d '{"n
 database() { curl -s -w ' %{http_code}' -d "$1" localhost:8000/database; }
 curl -fs -H 'Accept: text/html' localhost:8000 | grep -q 'id="checkout"'
 order 8000 | grep -q ' 200'; database wrong | grep -q ' 403'
+database '' | grep -q 'box is empty'
+curl -s -H 'Transfer-Encoding: chunked' -d shop-pass-2026 localhost:8000/database | grep -q '3 customers'
 database shop-pass-2026 | tee /tmp/d; grep -q '3 customers' /tmp/d
 no python3 stranger.py
 no ./check.sh

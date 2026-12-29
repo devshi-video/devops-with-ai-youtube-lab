@@ -32,9 +32,16 @@ class Shop(BaseHTTPRequestHandler):
         if path != "/": return self.answer(404, "This page does not exist.")
         if "text/html" in self.headers.get("Accept", ""): return self.answer(200, PAGE, "html")      # a browser
         self.answer(200, "QuickCart is open. Notebook: ₹65")                                         # curl
+    def body(self):
+        """What the browser sent. A proxy, as in a codespace, may send it in pieces ("chunked")."""
+        if "chunked" not in self.headers.get("Transfer-Encoding", "").lower(): return self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        data = b""
+        while size := int(self.rfile.readline().split(b";")[0].strip() or b"0", 16): data += self.rfile.read(size); self.rfile.readline()
+        return data
     def do_POST(self):
-        body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode(errors="replace")
+        body = self.body().decode(errors="replace")
         if self.path == "/database":
+            if not body.strip(): return self.answer(400, "The box is empty. Type a password first.")
             try: customers = database.connect(body)
             except SystemExit: return self.answer(403, "Wrong password.")
             return self.answer(200, f"Open. {len(customers)} customers:\n" + "\n".join(customers))
