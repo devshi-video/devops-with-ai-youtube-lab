@@ -40,8 +40,14 @@ class Shop(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/": return self.answer(404, "This page does not exist.")
         if "text/html" in self.headers.get("Accept", ""): return self.answer(200, PAGE, "html")      # a browser
         self.answer(200, "QuickCart is open. Notebook: ₹65")                                         # curl
+    def body(self):
+        """What the browser sent. A proxy, as in a codespace, may send it in pieces ("chunked")."""
+        if "chunked" not in self.headers.get("Transfer-Encoding", "").lower(): return self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        data = b""
+        while size := int(self.rfile.readline().split(b";")[0].strip() or b"0", 16): data += self.rfile.read(size); self.rfile.readline()
+        return data
     def do_POST(self):
-        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        body = self.body()
         try:
             cart = json.loads(body) if body else {"notebook": 1}                                     # curl sends no cart
             order = "".join(f"{now()},{item},{int(qty)},{PRICES[item] * int(qty)}\n" for item, qty in cart.items())

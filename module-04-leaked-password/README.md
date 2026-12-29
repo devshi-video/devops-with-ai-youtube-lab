@@ -354,6 +354,7 @@ To do the lab again, run `./start.sh`. It makes a new `work` folder and opens th
 
 | Message | What to do |
 | --- | --- |
+| `Wrong password.` on the database page | In Step 1 and after Step 3 this is correct. In Step 2, type `shop-pass-2026` exactly. To begin again, run `./start.sh` |
 | `The live store did not start` | Another shop uses port 8000. Run `./stop.sh` in `module-03-disk-full`, or `docker rm -f shop` for Lab 5 |
 | `KeyError: 'DB_PASSWORD'` | Run `export $(cat .env)` in `work/my-laptop` |
 | `Merging is not possible because you have unmerged files` | Finish Step 4: edit, `git add`, `git commit` |
