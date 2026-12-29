@@ -45,7 +45,7 @@ class Shop(BaseHTTPRequestHandler):
         try:
             cart = json.loads(body) if body else {"notebook": 1}                                     # curl sends no cart
             order = "".join(f"{now()},{item},{int(qty)},{PRICES[item] * int(qty)}\n" for item, qty in cart.items())
-            if not order: raise ValueError
+            if not order or min(map(int, cart.values())) < 1: raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError): return self.answer(400, "This order is not complete.")
         try:
             with open(HOME / "data/orders.csv", "a") as f: f.write(order)
