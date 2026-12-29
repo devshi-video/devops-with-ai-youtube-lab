@@ -42,6 +42,12 @@ In a codespace, open a **second terminal** and leave this running:
 ollama serve
 ```
 
+In the first terminal, download the AI model (1.3 GB):
+
+```bash
+ollama pull llama3.2:1b
+```
+
 ## Step 4. Human versus AI
 
 The right answer is 65. Run each one three times.
@@ -66,4 +72,16 @@ ollama run llama3.2:1b "The notebook costs 60 rupees. Increase the price by 5 ru
 Result: 8 of 8 passed. You are ready for Module 3.
 ```
 
-Stuck? See [SOLUTION.md](SOLUTION.md).
+## If a line still says FAIL
+
+<details>
+<summary>Show the fix for each line</summary>
+
+| FAIL line | Command or step |
+| --- | --- |
+| Git knows your name and email | `git config --global user.name "Your Name"` and then `git config --global user.email "you@example.com"` |
+| Docker is running | Laptop: open Docker Desktop. Linux: `sudo systemctl start docker`. Codespace: wait one minute and check again |
+| Ollama is installed | Do Step 3 |
+| An AI model is downloaded | Run `ollama serve` in a second terminal, then `ollama pull llama3.2:1b` in the first |
+
+</details>

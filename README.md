@@ -13,7 +13,7 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 1. Click the button, then **Create new codespace**. The first start takes a few minutes.
 2. Follow the lab's README, which opens for you.
 3. Run `check.sh` (Module 2: `check-setup.sh`) to see whether your fix works.
-4. Try before you open `SOLUTION.md`.
+4. If you are stuck, open **Show the answer** inside the step. Try it yourself first.
 
 The codespace is created in **your own** GitHub account and already has the lab files and tools. You do not need to clone or fork this repository. If you do work in a fork, start the codespace from your fork (**Code → Codespaces → three dots → New with options**), because the buttons above always open this original repository.
 

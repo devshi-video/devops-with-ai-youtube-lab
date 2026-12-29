@@ -41,13 +41,53 @@ Which file is missing? Why do the other files need it?
 
 (You may also see a folder called `__pycache__`. Python makes it by itself. Ignore it.)
 
+<details>
+<summary>Show the answer</summary>
+
+`prices.py` is missing on the server. The files `product_page.py`, `cart.py` and `invoice.py` all read the price from it, so the shop cannot start without it.
+
+</details>
+
 ## Step 4. Fix it and check
 
-Fix the server with **one** command, then run:
+Copy the missing file from Ravi's laptop to the server. Try to write the command yourself first. The copy command looks like this:
+
+```text
+cp <file to copy> <folder to copy it into>
+```
+
+<details>
+<summary>Show the command</summary>
+
+```bash
+cp ravi-laptop/prices.py server/
+```
+
+`cp` means copy. This copies `prices.py` from the `ravi-laptop` folder into the `server` folder.
+
+</details>
+
+Now check your fix:
 
 ```bash
 ./check.sh
 ```
+
+You should see:
+
+```text
+PASS  The shop works and the notebook costs ₹65.
+```
+
+To see the shop working on the server, run `cd server`, then `python3 open_shop.py`, and open port 8000 again. Press `Ctrl+C` to close it, then run `cd ..` to go back.
+
+**If you see an error**
+
+| Message | What to do |
+| --- | --- |
+| `No such file or directory` | You are in the wrong folder. Run `pwd`. It should end with `module-01-price-change` |
+| `FAIL` again | Run `ls server` and check that `prices.py` is there |
+| `Address already in use` | The shop is still open in another terminal. Press `Ctrl+C` there |
 
 ## Step 5. Ask AI
 
@@ -58,10 +98,21 @@ Ask any AI assistant twice:
 
 Which answer helps more? Did it ask you to **install** a package called prices? That would be wrong, because `prices.py` is our own file.
 
-## Final result
+<details>
+<summary>Show what a good AI answer looks like</summary>
 
-```text
-PASS  The shop works and the notebook costs ₹65.
+The second prompt should get a better answer, because it includes the exact error. A good answer asks you to check whether `prices.py` is on the server. If AI tells you to run `pip install prices`, it is wrong: that would look for somebody else's package on the internet.
+
+</details>
+
+## Do the lab again
+
+This removes the file, so the shop breaks again:
+
+```bash
+rm server/prices.py
 ```
 
-Stuck? See [SOLUTION.md](SOLUTION.md).
+## What you learned
+
+"It works on my laptop" only proves that the laptop has every file. DevOps automation copies all the files every time, so nobody has to remember a list.
