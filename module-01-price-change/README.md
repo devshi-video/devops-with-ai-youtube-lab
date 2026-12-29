@@ -116,3 +116,7 @@ rm server/prices.py
 ## What you learned
 
 "It works on my laptop" only proves that the laptop has every file. DevOps automation copies all the files every time, so nobody has to remember a list.
+
+---
+
+**Follow Devshi Tech:** <a href="https://www.youtube.com/@Devshi_Tech"><img src="../images/youtube.svg" width="18" height="18" alt=""> YouTube</a> &nbsp; <a href="https://www.instagram.com/devshi_tech/"><img src="../images/instagram.svg" width="18" height="18" alt=""> Instagram</a> &nbsp; <a href="https://www.facebook.com/profile.php?id=61597730237270"><img src="../images/facebook.svg" width="18" height="18" alt=""> Facebook</a>

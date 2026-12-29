@@ -85,3 +85,7 @@ Result: 8 of 8 passed. You are ready for Module 3.
 | An AI model is downloaded | Run `ollama serve` in a second terminal, then `ollama pull llama3.2:1b` in the first |
 
 </details>
+
+---
+
+**Follow Devshi Tech:** <a href="https://www.youtube.com/@Devshi_Tech"><img src="../images/youtube.svg" width="18" height="18" alt=""> YouTube</a> &nbsp; <a href="https://www.instagram.com/devshi_tech/"><img src="../images/instagram.svg" width="18" height="18" alt=""> Instagram</a> &nbsp; <a href="https://www.facebook.com/profile.php?id=61597730237270"><img src="../images/facebook.svg" width="18" height="18" alt=""> Facebook</a>

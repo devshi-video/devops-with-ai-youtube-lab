@@ -1,0 +1,12 @@
+{
+  "name": "Module 4: a password was pushed to GitHub",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "postCreateCommand": "pip install --user git-filter-repo",
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "module-04-leaked-password/README.md"
+      ]
+    }
+  }
+}

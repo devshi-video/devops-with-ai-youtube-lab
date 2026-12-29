@@ -1,0 +1,2 @@
+NOTEBOOK = 65
+PEN = 10

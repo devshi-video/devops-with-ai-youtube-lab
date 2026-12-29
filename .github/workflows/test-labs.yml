@@ -1,0 +1,23 @@
+name: test-labs
+# Follows the steps of each lab on a clean machine, to make sure that the labs still work.
+on:
+  push:
+    paths: ["module-*/**", ".github/**"]
+  schedule:
+    - cron: "20 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["01", "03", "04", "05"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: bash .github/tests/module-${{ matrix.module }}.sh
