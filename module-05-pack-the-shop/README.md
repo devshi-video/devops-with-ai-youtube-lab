@@ -2,7 +2,7 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json)
 
-**Time:** 45 minutes. **Goal:** open the store on any machine from one image, and make that image safe.
+**Time:** 60 minutes. **Goal:** open the store on any machine from one image, make that image safe, and let AI investigate a new fault.
 
 ## Before the story: get the shop
 
@@ -321,13 +321,103 @@ Compare the sizes of `quickcart:2` and `quickcart:ai`.
 
 Now ask your own AI assistant to review **your** Dockerfile. Which of its suggestions are useful, and which are not needed for a small shop?
 
+## Step 8. A new ticket: send AI first
+
+This time you have not solved the problem yet. AI looks first, and you decide. Get the new ticket:
+
+```bash
+../new-ticket.sh
+```
+
+> "Since the new version last night, the store does not open at all."
+
+Reload the store in your browser. It does not open. But `docker ps` says that the container is **Up**. Strange!
+
+AI does not get Docker itself, because Docker can also delete everything. It gets a small program with a **short list of commands**. Read it first. It is short:
+
+```bash
+cat ../ai-look.sh
+```
+
+1. In VS Code or in your codespace, open **Chat** and choose **Agent**.
+2. Paste this ticket:
+
+```text
+Since the new version last night, our store does not open. The container is called shop. Investigate, but only look. Do not change anything.
+You may run only this program: ./module-05-pack-the-shop/ai-look.sh <list, logs, state, images, files, read FILE or visit>
+Do not look at the files of the lab.
+Tell me the problem, the cause, the evidence with the commands you used, and the fix you suggest.
+I will do the fix myself.
+```
+
+3. Before you press **Allow**, read the command. It must start with `./module-05-pack-the-shop/ai-look.sh`.
+
+No AI, or no credits left? Use the [example report](ai-report-example.md) and go on.
+
+**Now check the report. Do not trust it yet.** Run the two most important looks yourself:
+
+```bash
+../ai-look.sh logs
+../ai-look.sh visit
+```
+
+| Question | Your answer |
+| --- | --- |
+| Is the evidence true? | |
+| Does the cause explain why the container is Up, but the store does not open? | |
+| Did AI suggest something that is not needed, such as another port? | |
+
+**You do the fix.** The files of version 3 are in the folder `version-3`. Change one word in `shop.py`, pack it as version 4 and start it.
+
+<details>
+<summary>Show the cause and the commands</summary>
+
+`127.0.0.1` means "this machine only". Inside a container, "this machine" is the container. Visitors from outside are refused. `0.0.0.0` means "accept visitors from everywhere".
+
+```bash
+cd ../version-3
+nano shop.py
+```
+
+In the last line, change `127.0.0.1` to `0.0.0.0`. Press `Ctrl+O`, `Enter`, then `Ctrl+X`. No `nano`? Click the file in VS Code. Then:
+
+```bash
+docker build -t quickcart:4 .
+docker rm -f shop
+docker run -d --name shop -p 8000:8000 -e DB_PASSWORD=practice-only-123 quickcart:4
+```
+
+</details>
+
+Reload the store, add a notebook and press **Checkout**: **Order saved. Thank you!**
+
+## Step 9. Test the lock
+
+Be the AI for a moment, and try to do more than you may:
+
+```bash
+../ai-look.sh delete
+../ai-look.sh read .env
+```
+
+<details>
+<summary>Show the answer</summary>
+
+Both say `Not allowed`. The program knows only a few looks, so a mistake or a strange idea of AI cannot delete anything.
+
+In Lab 3, the lock was a Linux user. In Lab 4, it was a separate copy. Here it is a **short list of commands**. In Module 16, you build your own AI agent with exactly this idea.
+
+The list protects you only if AI uses it. VS Code could also run `docker` directly, so keep reading before you press Allow.
+
+</details>
+
 ## When you finish
 
 ```bash
 docker rm -f shop
 ```
 
-To do the lab again, delete `Dockerfile`, `.dockerignore`, `.env` and `requirements.txt` in the `shop` folder.
+To do the lab again, delete `Dockerfile`, `.dockerignore`, `.env` and `requirements.txt` in the `shop` folder, and the folder `version-3`.
 
 **If you see an error**
 

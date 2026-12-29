@@ -41,6 +41,14 @@ docker build -t quickcart:2 .
 docker run --rm quickcart:2 whoami; docker run --rm quickcart:2 ls -a; no docker run --rm quickcart:2 cat .env
 docker run -d --name shop -p 8000:8000 --env-file .env quickcart:2; sleep 3; page "user shop"; page '"pen": 12'; order | grep -q " 200"; docker rm -f shop
 ../check.sh
+echo "=== a new ticket for AI"
+../new-ticket.sh; docker ps; no page Notebook
+look() { echo "+ ai: $*"; (cd ../..; ./module-05-pack-the-shop/ai-look.sh "$@"); }
+look list; look state; look images; look files; look logs | tee /tmp/l; grep -q 'http://127.0.0.1:8000' /tmp/l; ! grep -q 'all addresses' /tmp/l
+look read shop.py | grep 'host="127.0.0.1"'; no look visit; no look delete; no look read .env; no look read ../etc/passwd; no look
+no sh -c '../ai-look.sh state | grep practice-only'
+(cd ../version-3; sed -i 's/127.0.0.1/0.0.0.0/' shop.py; docker build -q -t quickcart:4 .; docker rm -f shop; docker run -d --name shop -p 8000:8000 -e DB_PASSWORD=practice-only-123 quickcart:4)
+sleep 3; page 'user shop'; order | grep -q " 200"; look visit; docker rm -f shop
 echo "=== AI version"; cp ../Dockerfile.ai /tmp/; docker build -f ../Dockerfile.ai -t quickcart:ai .
 docker run --rm quickcart:ai whoami; docker history --no-trunc quickcart:ai | grep PASSWORD
 docker images

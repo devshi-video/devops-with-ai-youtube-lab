@@ -36,4 +36,13 @@ git filter-repo --replace-text ../old-passwords.txt
 git remote add origin ../github.git; git push --force --all
 cd ../my-laptop; git fetch; git reset --hard origin/main
 cd ../..; python3 stranger.py; ./check.sh
+echo "=== AI gets its own copy"
+./start.sh; ./ai-copy.sh; c=work/ai-copy
+git --no-pager -C $c log -p -- settings.py | grep 'shop-pass-2026'; git --no-pager -C $c log --format='%an %ad %s' | cat; git -C $c branch
+no git -C $c push; ls -a $c; no test -e $c/.env
+python3 work/my-laptop/database.py change-password; database shop-pass-2026 | grep -q " 403"
+echo "=== AI reads the change before the push"
+cd work/my-laptop; git switch -c night-fix; echo 'PASSWORD = "my-test-secret-1"' >> settings.py; git add .
+(cd ../../..; git --no-pager -C module-04-leaked-password/work/my-laptop diff --staged | grep '+PASSWORD = "my-test-secret-1"')
+git restore --staged --worktree settings.py; git switch main; [ -z "$(git status --porcelain --untracked-files=no)" ]; cd ../..
 order 8000 | grep -q " 200"; ./stop.sh; sleep 1; no curl -fs localhost:8000

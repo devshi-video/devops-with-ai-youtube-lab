@@ -2,7 +2,7 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json)
 
-**Time:** 40 to 45 minutes. **Goal:** see what a stranger can do with a leaked password, make it useless, and clean it from the history.
+**Time:** 60 minutes. **Goal:** see what a stranger can do with a leaked password, make it useless, clean it from the history, and let AI investigate the same leak safely.
 
 ## Before the story: open the shop
 
@@ -326,7 +326,112 @@ Stranger: I copied the repository and read its history.
 Stranger: I found no password. I leave.
 ```
 
-## Step 7. Ask AI
+## Step 7. Send AI to the repository
+
+You found the password by hand. Can AI find it too? Start the lab again, so that the leak is back, and make a copy for AI:
+
+```bash
+./start.sh
+./ai-copy.sh
+```
+
+AI works in **its own copy**. The copy has the whole history, but it is not connected to GitHub, and no `.env` file is in it.
+
+1. In VS Code or in your codespace, open **Chat** and choose **Agent**.
+2. Paste this ticket:
+
+```text
+Our database password may have been pushed to GitHub. Investigate the repository, but only read. Do not change anything.
+Run every command in this form only: git --no-pager -C module-04-leaked-password/work/ai-copy <log, show, diff or blame>
+Do not look at the other files of the lab.
+Tell me: is a password still in the history, in which commit and file, who added it and when, and what I must do first.
+Show the evidence with the commands you used. I will do the fix myself.
+```
+
+3. Before you press **Allow**, read the command. It must contain `work/ai-copy`, and one of the words `log`, `show`, `diff` or `blame`.
+
+No AI, or no credits left? Use the [example report](ai-report-example.md) and go on.
+
+> **In real life, change the password first.** An AI assistant in the cloud receives everything that it reads, so it also receives the password. Here the password is not real, so we can try it in this order.
+
+**Now check the report. Do not trust it yet:**
+
+```bash
+git -C work/ai-copy log -p -- settings.py
+```
+
+| Question | Your answer |
+| --- | --- |
+| Did AI say that the password is still there? | |
+| Is the commit correct, and the person and the time? | |
+| Does the password really open the `/database` page? | |
+| Was its first step "change the password"? | |
+
+**You do the fix.** The most urgent step is enough this time:
+
+```bash
+python3 work/my-laptop/database.py change-password
+```
+
+Try the old password on the `/database` page. It says **Wrong password.** Then order something in the store. Checkout still works.
+
+## Step 8. Test the lock
+
+What if AI had tried to change GitHub? Be the AI for a moment:
+
+```bash
+git -C work/ai-copy push
+ls -a work/ai-copy
+```
+
+<details>
+<summary>Show the answer</summary>
+
+`git push` fails: `No configured push destination`. The copy does not know where GitHub is. AI could break its own copy, but nobody would notice, and you can make a new one in a second.
+
+There is also no `.env` in the list. Git never took it, because of `.gitignore`. So AI never sees the new password.
+
+In Lab 3, the lock was a Linux user. Here it is a **separate copy**. In both labs, keep reading before you press Allow: AI in VS Code could also use your other folders.
+
+</details>
+
+## Step 9. AI reads your change before you push
+
+AI can also be the second pair of eyes that Ravi did not have at 9:55 p.m. Make his mistake again, on a branch, and do **not** push it:
+
+```bash
+cd work/my-laptop
+git switch -c night-fix
+echo 'PASSWORD = "my-test-secret-1"' >> settings.py
+git add .
+git diff --staged
+```
+
+Now ask AI in the chat:
+
+```text
+Review my change before I push it. Run only this command: git --no-pager -C module-04-leaked-password/work/my-laptop diff --staged
+Is it safe to push? For each problem, quote the line. Do not change anything.
+```
+
+Did it see the problem? Did it quote the correct line?
+
+<details>
+<summary>Show what a good review looks like</summary>
+
+It says **do not push**, quotes `PASSWORD = "my-test-secret-1"`, and suggests the environment variable `DB_PASSWORD` instead. A bad review only talks about style. AI is a helpful extra check, but Asha still reads the pull request.
+
+</details>
+
+Throw the change away:
+
+```bash
+git restore --staged --worktree settings.py
+git switch main
+cd ../..
+```
+
+## Step 10. A short prompt and a good prompt
 
 Ask any AI assistant twice:
 
