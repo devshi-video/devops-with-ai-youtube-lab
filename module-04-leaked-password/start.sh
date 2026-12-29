@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Makes a new practice area in the folder "work". It stays on this machine and never touches the real GitHub.
+set -e
+cd "$(dirname "$0")"
+command -v git-filter-repo >/dev/null || { echo "Installing git-filter-repo ..."; pip install --quiet --user git-filter-repo || { echo "Please run: pip install git-filter-repo"; exit 1; }; }
+rm -rf work; mkdir work; cd work
+OLD='shop-pass-2026'
+export GIT_CONFIG_GLOBAL="$PWD/.setup-gitconfig"
+git config --global init.defaultBranch main
+as() { export GIT_AUTHOR_NAME="$1" GIT_AUTHOR_EMAIL="$2@quickcart.example" GIT_COMMITTER_NAME="$1" GIT_COMMITTER_EMAIL="$2@quickcart.example"; }
+at() { export GIT_AUTHOR_DATE="2026-12-$1T$2:00+0530" GIT_COMMITTER_DATE="2026-12-$1T$2:00+0530"; }
+save() { git add . ; git commit -q -m "$1"; }
+
+git init -q --bare github.git
+git clone -q github.git setup 2>/dev/null; cd setup
+as Ravi ravi; at 26 11:00
+cat > shop.py <<'PY'
+"""Counts the customers in the shop's database."""
+import settings
+from database import connect
+
+print(f"QuickCart is open. Customers in the database: {len(connect(settings.PASSWORD))}")
+PY
+cp ../../tools/database.py database.py
+printf 'import os\n\nSHOP_NAME = "QuickCart"\nPASSWORD = os.environ.get("DB_PASSWORD", "")\n' > settings.py
+save "Add the shop"
+at 28 16:20; printf '# QuickCart\n\nRun `python3 shop.py`.\n' > README.md; save "Add a README"
+at 29 21:55; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = "%s"\n' "$OLD" > settings.py; save "Fix the shop on my laptop"
+git branch asha-fix
+at 30 08:10; printf 'SHOP_NAME = "QuickCart"\nPASSWORD = ""\n' > settings.py; save "Remove the password"
+git checkout -q asha-fix; as Asha asha; at 30 08:15
+printf 'import os\n\nSHOP_NAME = "QuickCart"\nPASSWORD = os.environ["DB_PASSWORD"]\n' > settings.py; save "Read the password from the environment"
+git push -q origin main asha-fix; cd ..; rm -rf setup
+git clone -q github.git my-laptop
+unset GIT_CONFIG_GLOBAL; rm -f .setup-gitconfig
+git -C my-laptop config user.name >/dev/null || { git -C my-laptop config user.name "Asha"; git -C my-laptop config user.email "asha@quickcart.example"; }
+git -C my-laptop config pull.rebase false
+python3 ../tools/database.py create "$OLD"
+echo "Ready. Now run: cd work/my-laptop"

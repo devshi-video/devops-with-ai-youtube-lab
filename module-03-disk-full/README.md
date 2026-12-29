@@ -1,0 +1,305 @@
+# Lab 3. The disk is full
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json)
+
+**Time:** 30 minutes. **Goal:** free the disk without losing a needed file, and stop it from filling again.
+
+## The ticket
+
+> "Customers can see the shop, but nobody can place an order. The log says: No space left on device."
+
+You are Asha. Sunita is on leave, so today the server is yours. The practice server runs in a container on your machine, with its own very small disk. You cannot break anything real.
+
+## Step 1. Go to the server
+
+```bash
+cd module-03-disk-full
+./start.sh
+```
+
+The last lines should look like this. `asha@quickcart-server` tells you who and where you are:
+
+```text
+Ready. You are now on the server as asha. Type exit to leave.
+asha@quickcart-server:~$
+```
+
+Now see the problem as a customer:
+
+```bash
+curl localhost:8000
+curl -X POST localhost:8000/order
+```
+
+The first one shows the shop. The second one tries to place an order, and it fails.
+
+## Step 2. Look around
+
+Go to the shop's folder and list what is there:
+
+```bash
+cd /srv/quickcart
+ls -l
+```
+
+Which folder would hold the shop's messages about errors?
+
+<details>
+<summary>Show the answer</summary>
+
+`logs`. A log is the diary of a program: it writes down what it did and what went wrong.
+
+</details>
+
+## Step 3. Read the error
+
+Find only the lines with the word ERROR in `logs/app.log`. The search command looks like this: `grep <word> <file>`
+
+<details>
+<summary>Show the command</summary>
+
+```bash
+grep ERROR logs/app.log
+```
+
+```text
+2026-12-29 09:12:03 ERROR could not save order: No space left on device
+```
+
+To read the end of any log, use `tail -n 5 logs/app.log`.
+
+</details>
+
+## Step 4. Is the disk really full?
+
+```bash
+df -h /srv/quickcart
+```
+
+Look at the column **Use%**. It should say `100%`.
+
+## Step 5. What is using the space?
+
+`du` shows how big each folder is. `sort -h` puts the biggest one last:
+
+```bash
+du -sh * | sort -h
+```
+
+Now look inside the biggest folder. Which file is it?
+
+<details>
+<summary>Show the command and the answer</summary>
+
+```bash
+du -sh logs/*
+```
+
+`logs/debug.log` uses about 49 MB of a 60 MB disk.
+
+Read who turned it on, and why:
+
+```bash
+head -n 1 logs/app.log
+cat settings.conf
+```
+
+Ravi turned on debug to study a slow page, and nobody turned it off.
+
+</details>
+
+## Step 6. Can we just delete it? Look first
+
+Ask which program has this file open:
+
+```bash
+sudo lsof logs/debug.log
+```
+
+You will see a program called `python3`. That is the shop. **The file is in use.**
+
+Now delete it and see what happens. On this practice server that is safe:
+
+```bash
+sudo rm logs/debug.log
+df -h /srv/quickcart
+```
+
+The file is gone from the list, but the disk is **still 100% full**. Can you say why?
+
+<details>
+<summary>Show the answer</summary>
+
+The shop still has the file open. Linux removes the name, but it keeps the space until the program closes the file. See it yourself:
+
+```bash
+sudo lsof +L1
+```
+
+The line ends with `(deleted)`. The space comes back only when the shop restarts, and a restart closes the shop for a moment.
+
+</details>
+
+## Step 7. Start again and do it the right way
+
+Leave the server and get a new, full one:
+
+```bash
+exit
+./start.sh
+```
+
+This time, keep the file but empty it:
+
+```bash
+cd /srv/quickcart
+truncate -s 0 logs/debug.log
+```
+
+You will see `Permission denied`. Look at who owns the file with `ls -l logs`. What must you add to the command?
+
+<details>
+<summary>Show the command</summary>
+
+The file belongs to the user `quickcart`, and you are `asha`. `sudo` runs one command as the administrator:
+
+```bash
+sudo truncate -s 0 logs/debug.log
+df -h /srv/quickcart
+```
+
+`-s 0` means "make the size zero". The disk is now about 20% full, and the shop never closed.
+
+</details>
+
+Can customers order again?
+
+```bash
+curl -X POST localhost:8000/order
+```
+
+You should see `Order saved. Thank you!`
+
+## Step 8. Fix the cause, not only the symptom
+
+Look at the size twice, a few seconds apart:
+
+```bash
+ls -lh logs/debug.log
+sleep 5
+ls -lh logs/debug.log
+```
+
+It is growing again. In a few days we would have the same ticket. Turn debug off: change `DEBUG=on` to `DEBUG=off` in `settings.conf`, and restart the shop so that it reads the new setting.
+
+<details>
+<summary>Show the commands</summary>
+
+```bash
+sudo nano settings.conf
+```
+
+Change `on` to `off`. Press `Ctrl+O`, `Enter`, then `Ctrl+X`.
+
+```bash
+sudo service quickcart restart
+```
+
+You should see `quickcart is running`. On most real servers, the command is `sudo systemctl restart quickcart`.
+
+</details>
+
+Check your work:
+
+```bash
+~/check.sh
+```
+
+```text
+PASS  The disk has free space
+PASS  Customers can place an order
+PASS  Debug logging is off
+PASS  Old orders are safe
+PASS  Pictures and backups are safe
+
+Result: 5 of 5 passed.
+```
+
+## Step 9. Find out before the customer does
+
+Write a small script that checks the disk and the shop. Create the file with `nano ~/health.sh` and type:
+
+```bash
+#!/bin/bash
+# Checks QuickCart. Prints OK or PROBLEM for each check.
+bad=0
+
+used=$(df --output=pcent /srv/quickcart | tail -1 | tr -dc 0-9)
+if [ "$used" -lt 80 ]; then
+  echo "OK       the disk is ${used}% full"
+else
+  echo "PROBLEM  the disk is ${used}% full"; bad=1
+fi
+
+if curl -fs -o /dev/null localhost:8000; then
+  echo "OK       the shop answers"
+else
+  echo "PROBLEM  the shop does not answer"; bad=1
+fi
+
+exit $bad
+```
+
+Allow it to run, and run it:
+
+```bash
+chmod +x ~/health.sh
+~/health.sh
+```
+
+Does it notice a real problem? Stop the shop, check, and start it again:
+
+```bash
+sudo service quickcart stop
+~/health.sh
+sudo service quickcart start
+```
+
+## Step 10. Ask AI
+
+Ask any AI assistant twice:
+
+1. `My disk is full. What should I do?`
+2. `My Linux disk is 100% full. logs/debug.log uses 49 MB and lsof shows that my running app has it open. How do I free the space without stopping the app?`
+
+Did either answer tell you to use `rm` on the log? Did it ask whether a program has the file open?
+
+<details>
+<summary>Show what a good AI answer looks like</summary>
+
+It says that deleting an open file does not free the space, and suggests `truncate -s 0`. It also asks why the log grew, because emptying it only hides the cause. If AI suggests something like `rm -rf logs/*`, do not run it. That also deletes `app.log`, which holds your evidence.
+
+</details>
+
+## When you finish
+
+```bash
+exit
+./stop.sh
+```
+
+**If you see an error**
+
+| Message | What to do |
+| --- | --- |
+| `Cannot connect to the Docker daemon` | Start Docker. In a new codespace, wait one minute and try again |
+| `port is already allocated` | Something else uses port 8000. Close the shop from Lab 1 with `Ctrl+C` |
+| `./start.sh: No such file or directory` | You are still on the server. Type `exit` first |
+
+## What you learned
+
+Look first, then act. Find what fills the disk, check who is using it, choose the smallest safe fix, and then remove the cause.
+
+---
+
+**Follow Devshi Tech:** <a href="https://www.youtube.com/@Devshi_Tech"><img src="../images/youtube.svg" width="18" height="18" alt=""> YouTube</a> &nbsp; <a href="https://www.instagram.com/devshi_tech/"><img src="../images/instagram.svg" width="18" height="18" alt=""> Instagram</a> &nbsp; <a href="https://www.facebook.com/profile.php?id=61597730237270"><img src="../images/facebook.svg" width="18" height="18" alt=""> Facebook</a>
