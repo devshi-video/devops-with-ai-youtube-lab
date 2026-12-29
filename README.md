@@ -4,11 +4,11 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 
 | Module | Lab | Start |
 | --- | --- | --- |
-| 1 | [One missed file breaks the shop](module-01-price-change/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-01%2Fdevcontainer.json) |
-| 2 | [Set up your machine](module-02-setup/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-02%2Fdevcontainer.json) |
-| 3 | [The disk is full](module-03-disk-full/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json) |
-| 4 | [A password was pushed to GitHub](module-04-leaked-password/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json) |
-| 5 | [Pack the shop in a box](module-05-pack-the-shop/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json) |
+| 1 | [Understanding DevOps and AI's Role - One missed file breaks the shop](module-01-price-change/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-01%2Fdevcontainer.json) |
+| 2 | [Onboarding Setup Issues - Set up your machine](module-02-setup/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-02%2Fdevcontainer.json) |
+| 3 | [Server Storage Exhausted - The disk is full](module-03-disk-full/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json) |
+| 4 | [Exposed Database Credentials - A password was pushed to GitHub](module-04-leaked-password/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json) |
+| 5 | [Environment Inconsistencies - Pack the shop in a box](module-05-pack-the-shop/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json) |
 | 6 to 16 | Coming | |
 
 ## How to use a lab

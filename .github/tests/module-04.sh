@@ -2,6 +2,9 @@ set -ex
 no() { if "$@"; then echo "This should have failed: $*"; exit 1; fi; }
 cd module-04-leaked-password
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
+echo "=== warm-up from the README"
+sed -n '/^## Warm-up/,/^## Step/p' README.md | sed -n '/^```bash/,/^```/p' | sed '/^```/d' | grep -v /workspaces > /tmp/warm.sh; cat /tmp/warm.sh; bash -ex /tmp/warm.sh
+[ "$(cat ~/git-practice/prices.txt)" = "$(printf 'Notebook 65\nPen 10')" ]
 ./start.sh
 no python3 stranger.py
 no ./check.sh

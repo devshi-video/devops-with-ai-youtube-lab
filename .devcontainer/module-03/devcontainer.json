@@ -1,5 +1,5 @@
 {
-  "name": "Module 3: the disk is full",
+  "name": "Module 3: Server Storage Exhausted",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {

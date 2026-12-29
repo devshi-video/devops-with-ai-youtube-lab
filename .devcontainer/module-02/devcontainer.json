@@ -1,5 +1,5 @@
 {
-  "name": "Module 2: set up your machine",
+  "name": "Module 2: Onboarding Setup Issues",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false } },
   "hostRequirements": { "cpus": 2, "memory": "8gb" },

@@ -1,5 +1,5 @@
 {
-  "name": "Module 5: pack the shop in a box",
+  "name": "Module 5: Environment Inconsistencies",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {

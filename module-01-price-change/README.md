@@ -1,4 +1,4 @@
-# Lab 1. One missed file breaks the shop
+# Lab 1. Understanding DevOps and AI's Role - One missed file breaks the shop
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-01%2Fdevcontainer.json)
 

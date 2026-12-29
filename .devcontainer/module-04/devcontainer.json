@@ -1,5 +1,5 @@
 {
-  "name": "Module 4: a password was pushed to GitHub",
+  "name": "Module 4: Exposed Database Credentials",
   "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
   "postCreateCommand": "pip install --user git-filter-repo",
   "customizations": {

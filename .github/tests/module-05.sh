@@ -2,6 +2,9 @@ set -ex
 no() { if "$@"; then echo "This should have failed: $*"; exit 1; fi; }
 cd module-05-pack-the-shop
 no ./check.sh
+echo "=== warm-up from the README"
+sed -n '/^## Warm-up/,/^## Step/p' README.md | sed -n '/^```bash/,/^```/p' | sed '/^```/d; s/^curl/sleep 2; curl/' > /tmp/warm.sh; cat /tmp/warm.sh; bash -ex /tmp/warm.sh
+no docker inspect web
 cd shop; no python3 shop.py
 echo 'flask==3.1.3' > requirements.txt
 cat > Dockerfile <<'D'
