@@ -32,7 +32,7 @@ jobs:
   # Builds the ready images and puts them in GitHub's image store, for normal computers and for Macs with an Apple chip
   images:
     needs: [lab, shop]
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/quickcart-shop'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
