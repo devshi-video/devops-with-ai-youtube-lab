@@ -14,3 +14,11 @@ docker run --rm -p 8000:8000 ghcr.io/devshi-video/quickcart
 ```
 
 The work is in `.github/workflows/test-labs.yml`, in the job `images`. It runs only after all tests have passed.
+
+## For the owner: a new image starts as private
+
+The image has its own settings page. It is not in the settings of this repository.
+
+1. Open the package: [quickcart](https://github.com/orgs/devshi-video/packages/container/package/quickcart) or [quickcart-server](https://github.com/orgs/devshi-video/packages/container/package/quickcart-server).
+2. Click **Package settings**, and scroll down to **Danger Zone**.
+3. Click **Change visibility**, and choose **Public**.
