@@ -3,3 +3,5 @@ my-setup.txt
 install-ollama.sh
 module-04-leaked-password/work/
 .env
+quickcart-shop/quickcart.db
+quickcart-shop/.venv/

@@ -2,7 +2,7 @@ name: test-labs
 # Follows the steps of each lab on a clean machine, to make sure that the labs still work.
 on:
   push:
-    paths: ["module-*/**", ".github/**"]
+    paths: ["module-*/**", "quickcart-shop/**", ".github/**"]
   schedule:
     - cron: "20 3 * * 1"
   workflow_dispatch:
@@ -21,3 +21,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: bash .github/tests/module-${{ matrix.module }}.sh
+  shop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: bash .github/tests/quickcart-shop.sh

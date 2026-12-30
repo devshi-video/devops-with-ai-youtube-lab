@@ -1,0 +1,12 @@
+{
+  "name": "QuickCart shop",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "postCreateCommand": "pip install -r quickcart-shop/requirements.txt",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "QuickCart shop", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["quickcart-shop/README.md"] }
+  }
+}
