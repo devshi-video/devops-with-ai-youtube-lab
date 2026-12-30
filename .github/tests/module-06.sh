@@ -23,7 +23,7 @@ s=open('compose.yaml').read(); assert s.count('    ports:\n    environment:')==1
 P
 docker compose up -d; ready; no python3 knock.py localhost 5432; docker compose exec -T shop python knock.py db 5432
 say "Step 6: the finished file from the README"; (cd ..; sed -n '/Show the finished compose.yaml/,/<\/details>/p' README.md | sed -n '/^```yaml/,/^```/p' | sed '/^```/d') > /tmp/final.yaml; diff compose.yaml /tmp/final.yaml || true; cp /tmp/final.yaml compose.yaml
-docker compose down; docker compose up -d; stock; docker compose ps      # no waiting here: the health check must be enough
+docker compose down; docker compose up -d; until curl -fs localhost:8000; do sleep 0.2; done; stock; docker compose ps; no sh -c "docker compose logs shop | grep ERROR"      # the shop waited, so the first customer sees no error
 ../check.sh
 say "check.sh also finds mistakes"; sed -i 's/DB_HOST: db/DB_HOST: localhost/' compose.yaml; docker compose up -d; no ../check.sh; cp /tmp/final.yaml compose.yaml; docker compose up -d; ready
 say "Step 7: the AI file"; mkdir /tmp/ai; cp -r . /tmp/ai/; cp ../compose.ai.yaml /tmp/ai/compose.yaml; (cd /tmp/ai; docker compose down; sed 's/8000:8000/8009:8000/' -i compose.yaml; docker compose -p aitest up -d; sleep 8; docker compose -p aitest ps -a; docker compose -p aitest logs db | tee /tmp/aidb; docker compose -p aitest down -v); grep -c 'var/lib/postgresql' /tmp/aidb; docker compose up -d; ready; [ "$(stock)" -lt 12 ]
