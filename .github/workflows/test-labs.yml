@@ -55,3 +55,5 @@ jobs:
           for image in quickcart:latest quickcart-server:module-03; do
             if docker pull -q "ghcr.io/devshi-video/$image"; then echo "$image is public"; else echo "::warning::$image is still private. Make it public in the package settings."; fi
           done
+          docker run --rm -d --name shop -p 8080:8000 ghcr.io/devshi-video/quickcart; sleep 4      # as in Module 2
+          curl -fs localhost:8080; SHOP=http://localhost:8080 python3 quickcart-shop/test-order.py; docker logs shop; docker stop shop
