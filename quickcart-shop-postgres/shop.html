@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>QuickCart practice shop</title>
+<style>
+:root{--ink:#17303d;--soft:#51656f;--line:#d6e0e5;--page:#f2f6f8;--main:#0b4f6c;--go:#177a4e;--sun:#ffc83d;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page);min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:27px;line-height:1.2;margin:0 0 18px}h2{font-size:19px;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--main)}
+button,input{font:inherit}button,.button{display:inline-block;border:0;border-radius:10px;padding:11px 18px;background:var(--main);color:#fff;font-weight:650;cursor:pointer;text-decoration:none;text-align:center}
+button:hover,.button:hover{filter:brightness(1.12)}button:disabled{background:#74858e;cursor:default;filter:none}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--go)}.plain{background:none;color:var(--main);padding:6px 4px;text-decoration:underline;font-weight:500}.wide{width:100%}.light{background:#e4eef3;color:var(--main)}.light:hover{filter:brightness(.94)}
+.note{background:var(--sun);color:#3c2f00;text-align:center;padding:6px 14px;font-size:15px}
+header{background:var(--main);color:#fff}header>div{max-width:1080px;margin:auto;padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.brand{color:#fff;text-decoration:none;font-size:25px;font-weight:800;letter-spacing:-.5px;margin-right:auto}.brand i{font-style:normal;color:var(--sun)}
+header a:not(.brand),header button{color:#fff;background:none;padding:5px 2px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent;border-radius:0}header a[aria-current]{border-color:var(--sun)}
+p.left,.item p.left{color:var(--go);font-weight:650}p.few,.item p.few{color:#8a4b00}p.trouble,.item p.trouble{color:var(--bad);font-weight:650}.message.info{background:#e4eef3;color:var(--main)}.item h2 a{color:inherit;text-decoration:none}.item h2 a:hover{text-decoration:underline}.big{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.big svg{width:100%;border-radius:12px}
+.count{background:var(--sun);color:#3c2f00;border-radius:20px;padding:1px 9px;font-size:15px;margin-left:5px}
+main{max-width:1080px;width:100%;margin:0 auto;padding:26px 18px 50px;flex:1}footer{text-align:center;color:var(--soft);font-size:15px;padding:0 18px 22px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}.small{max-width:430px;margin:3vh auto}.two{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}.top h1{margin:0;flex:1}.top input{width:270px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}.item{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.item svg{display:block;width:100%;height:150px}.item>div{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}.item h2{margin:0}.item p{color:var(--soft);font-size:15px;flex:1}.item footer{padding:0;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}.price{font-size:22px;font-weight:750}
+.step{display:inline-flex;align-items:center;gap:4px}.step button{padding:4px 13px;font-size:19px}.step b{min-width:28px;text-align:center}
+label{display:block;font-weight:600;margin-bottom:14px}label small,.hint{font-weight:400;color:var(--soft)}input{display:block;width:100%;margin-top:4px;padding:11px 13px;border:1px solid #8a9ba4;border-radius:10px;background:#fff;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row.sum{border:0;font-weight:750;font-size:20px;padding-bottom:4px}
+.message{border-radius:10px;padding:12px 14px;margin:0 0 14px;background:#fdeceb;color:var(--bad);font-weight:600}.message:empty{display:none}
+.path{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 22px;font-size:15px;color:var(--soft)}.path li{flex:1;border-top:5px solid var(--line);padding-top:6px}.path .on{border-color:var(--go);color:var(--ink);font-weight:650}
+.card{background:linear-gradient(130deg,#0b4f6c,#1a7f8f);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px}.card b{display:block;font:650 21px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1px}.card span{margin-right:20px}
+.pay{border-top:6px solid #5b3fa0}.pay h1{margin-top:0}.pay .by{color:#5b3fa0;font-weight:700}.pay .go{background:#5b3fa0}.ways{display:flex;gap:10px;margin:0 0 16px}.ways button{flex:1;background:#fff;color:var(--ink);border:2px solid var(--line)}.ways button[aria-pressed=true]{border-color:#5b3fa0;background:#f3effb}.code{background:#f3effb;border-radius:10px;padding:12px 14px}.code b{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:3px}
+.done{text-align:center;max-width:600px;margin:0 auto}.tick{width:74px;height:74px;border-radius:50%;background:var(--go);color:#fff;font-size:42px;line-height:74px;margin:0 auto 16px}.when{background:#e8f5ee;border-radius:12px;padding:16px;margin:18px 0}.done .button{margin:4px 3px}.when b{display:block;font-size:22px;color:var(--go)}
+.order{margin-bottom:18px}.order .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}.tag{background:#e8f5ee;color:var(--go);font-weight:650;border-radius:20px;padding:2px 13px}
+@media(max-width:560px){.brand{width:100%}header>div{justify-content:space-between;gap:4px 10px}.plain{padding-left:0}}
+@media(max-width:800px){.big{grid-template-columns:1fr}.two{grid-template-columns:1fr}.top input{width:100%}.items{grid-template-columns:1fr 1fr;gap:12px}.item svg{height:108px}.item>div{padding:12px}.item footer{flex-direction:column;align-items:stretch;gap:8px}.item footer button{width:100%;padding:10px 6px}}
+</style>
+</head>
+<body>
+<div class="note"><b>Practice shop.</b> Nothing is sold here. Never type a real card, password or address.</div>
+<header><div id="menu"></div></header>
+<main id="main" tabindex="-1"></main>
+<footer>QuickCart is an invented shop for the course DevOps with AI.<!--ABOUT--><span id="where"></span></footer>
+<script>
+const DEMO = null;      // The website replaces this line with its own product list. Then the shop works without a server.
+
+// ---------- Small helpers
+const $ = id => document.getElementById(id);
+const safe = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rupees = number => `₹${number}`;
+const day = date => new Date(date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const memory = {};      // used when the browser does not allow us to store anything
+const store = { get(k) { try { return JSON.parse(localStorage.getItem("quickcart." + k)); } catch { return memory[k] ?? null; } },
+                set(k, v) { memory[k] = v; try { localStorage.setItem("quickcart." + k, JSON.stringify(v)); } catch {} } };
+// PracticePay knows only these practice values. None of them is real
+const PRACTICE = { card: { good: { number: "4111 1111 1111 1111", expiry: "12/30", cvv: "123" }, bad: { number: "4000 0000 0000 0002", expiry: "12/30", cvv: "123" } },
+                   upi: { good: { upi: "success@practice" }, bad: { upi: "fail@practice" } } };
+const BANK_CODE = "123456";
+const plain = details => Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v.replace(/\s/g, "").toLowerCase()]));
+const same = (a, b) => JSON.stringify(plain(a)) === JSON.stringify(plain(b));
+
+// ---------- The server, or the demo that plays the server
+async function call(path, data) {
+  if (DEMO) return demo(path, data);
+  let answer;
+  try { answer = await fetch("api/" + path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); }
+  catch { throw new Error("The shop does not answer. Is it running?"); }
+  const result = await answer.json().catch(() => ({ error: "Something went wrong." }));
+  if (answer.status === 401 && customer) { customer = null; afterLogin = location.hash.slice(1); go("login"); }      // the login is over: log in, and come back to this page
+  if (!answer.ok) throw new Error(result.error + (answer.status >= 500 ? ` (Error ${answer.status})` : ""));
+  return result;
+}
+const secret = async text => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("quickcart " + text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function demo(path, data) {
+  const me = store.get("customer"), mine = "orders." + (me || {}).username, orders = store.get(mine) || [], people = store.get("people") || [];
+  if (path === "products") return DEMO;
+  if (path === "me") return { customer: me };
+  if (path === "logout") { store.set("customer", null); return {}; }
+  if (path === "login") {
+    const username = data.username.trim().toLowerCase(), found = username === "shreya" ? data.password === "test" && { username, name: "Shreya" } : people.find(p => p.username === username);
+    if (!found || (found.hash && found.hash !== await secret(username + data.password))) throw new Error("The user name or the password is wrong.");
+    store.set("customer", { username, name: found.name }); return { customer: store.get("customer") };
+  }
+  if (path === "signup") {
+    const username = data.username.trim().toLowerCase(), name = data.name.trim();
+    if (!name) throw new Error("Please fill in your name.");
+    if (username === "shreya" || people.some(p => p.username === username)) throw new Error("This user name is already taken. Choose another one.");
+    store.set("people", [...people, { username, name, hash: await secret(username + data.password) }]); return demo("login", data);
+  }
+  if (path === "payments") {
+    if (same(data.details, PRACTICE[data.method].bad)) throw new Error("The bank refused this payment. Nothing was paid. Try another way to pay.");
+    return { payment: { token: "demo", amount: goods() + delivery, paid_with: data.method === "upi" ? "Practice UPI " + data.details.upi : "Practice card ending in 1111" } };
+  }
+  if (path === "orders" && !data) return { orders };
+  if (data.code !== BANK_CODE) throw new Error("The code is wrong. Nothing was paid.");
+  const date = plus => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(Date.now() + plus * 864e5));
+  const items = Object.entries(data.cart).map(([id, quantity]) => ({ id, quantity, price: find(id).price }));
+  const order = { number: 1001 + orders.length, items, total: items.reduce((s, i) => s + i.price * i.quantity, DEMO.delivery), address: data.address,
+                  paid_with: payment.paid_with, placed_on: date(0), delivery_on: date(2) };
+  store.set(mine, [order, ...orders]); return { order };
+}
+
+// ---------- What we know
+let customer = null, afterLogin = "store", products = [], delivery = 0, cart = store.get("cart") || {}, address = null, lastOrder = null, method = "card", payment = null, notice = "";
+const find = id => products.find(p => p.id === id);
+const lines = () => Object.keys(cart).map(find).filter(Boolean);
+const goods = () => lines().reduce((sum, p) => sum + p.price * cart[p.id], 0);
+const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
+const left = {}, trouble = {};      // for each product: how many pieces are left, or why we do not know it
+async function askStock(ids) {
+  await Promise.all(ids.map(async id => { try { left[id] = (await call("products/" + id)).left; delete trouble[id]; } catch (problem) { trouble[id] = problem.message; delete left[id]; } }));
+}
+const stockLine = id => trouble[id] ? `<p class="trouble" role="alert">${safe(trouble[id])}</p>` : `<p class="left ${left[id] < 10 ? "few" : ""}">${left[id] ? left[id] + " left" : "Sold out"}</p>`;
+const buyButton = p => trouble[p.id] || (!left[p.id] && !cart[p.id]) ? "" : cart[p.id]
+  ? `<span class="step"><button class="light" data-less="${p.id}" aria-label="One ${safe(p.name)} less">−</button><b>${cart[p.id]}</b><button class="light" data-more="${p.id}" ${cart[p.id] >= left[p.id] ? "disabled" : ""} aria-label="One ${safe(p.name)} more">+</button></span>`
+  : `<button data-more="${p.id}" aria-label="Add ${safe(p.name)} to cart">Add to cart</button>`;
+function change(id, by) { cart[id] = Math.min(99, (cart[id] || 0) + by); if (cart[id] < 1) delete cart[id]; store.set("cart", cart); }
+
+// ---------- Pictures of the products
+const art = {
+  notebook: ["#dcebf5", '<rect x="72" y="22" width="76" height="106" rx="6" fill="#2272ab"/><path d="M86 22v106" stroke="#fff" stroke-width="4"/><rect x="98" y="42" width="38" height="24" rx="3" fill="#fff"/><path d="M104 50h26M104 58h18" stroke="#2272ab" stroke-width="3"/>'],
+  pen: ["#fdeedd", '<g transform="rotate(45 110 75)"><rect x="101" y="12" width="18" height="92" rx="6" fill="#d9822b"/><rect x="115" y="16" width="5" height="40" rx="2" fill="#8f4f10"/><path d="M101 106h18l-9 24z" fill="#33424c"/></g>'],
+  pencil: ["#fff5d6", '<g transform="rotate(45 110 75)"><rect x="101" y="8" width="18" height="14" rx="4" fill="#e88a9a"/><rect x="101" y="22" width="18" height="8" fill="#a9b6bd"/><rect x="101" y="30" width="18" height="72" fill="#f2b90c"/><path d="M107 30v72" stroke="#c99400" stroke-width="2"/><path d="M101 102h18l-9 28z" fill="#f0d3aa"/><path d="M107 120h6l-3 10z" fill="#33424c"/></g>'],
+  eraser: ["#fde7ec", '<g transform="rotate(-14 110 75)"><rect x="60" y="48" width="100" height="54" rx="10" fill="#e88a9a"/><path d="M60 58q0-10 10-10h44v54H70q-10 0-10-10z" fill="#2272ab"/><path d="M72 75h30" stroke="#fff" stroke-width="5"/></g>'],
+  ruler: ["#e0f3e9", '<g transform="rotate(-18 110 75)"><rect x="38" y="56" width="144" height="40" rx="4" fill="#1f8a5b"/><path d="M50 56v18M62 56v11M74 56v18M86 56v11M98 56v18M110 56v11M122 56v18M134 56v11M146 56v18M158 56v11M170 56v18" stroke="#fff" stroke-width="3"/></g>'],
+  marker: ["#eee6f6", '<g transform="rotate(45 110 75)"><rect x="95" y="6" width="30" height="46" rx="5" fill="#7a4fa3"/><rect x="97" y="54" width="26" height="52" rx="2" fill="#c4abdd"/><path d="M103 106h14v10l-14 8z" fill="#7a4fa3"/></g>'],
+  sticky_notes: ["#fff3cf", '<rect x="82" y="38" width="78" height="78" fill="#e0a800"/><rect x="70" y="28" width="78" height="78" fill="#ffd84d"/><path d="M148 86v20h-20z" fill="#fff0b0"/><path d="M82 48h50M82 60h42M82 72h50" stroke="#8a6900" stroke-width="4"/>'],
+  geometry_box: ["#dff1f3", '<rect x="44" y="44" width="132" height="74" rx="9" fill="#1a7f8f"/><rect x="52" y="52" width="116" height="58" rx="5" fill="#e9f7f8"/><path d="M62 102V64l40 38z" fill="none" stroke="#d9822b" stroke-width="5"/><path d="M132 60l-16 42M132 60l16 42M124 84h17" stroke="#33424c" stroke-width="5" fill="none"/><circle cx="132" cy="60" r="5" fill="#33424c"/>'],
+};
+const picture = id => { const [back, shapes] = art[id] || ["#e4eef3", ""]; return `<svg viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="150" fill="${back}"/>${shapes}</svg>`; };
+
+// ---------- The pages
+const path = now => `<ol class="path" aria-label="Steps">${["Cart", "Address", "Payment", "Bank"].map((s, i) => `<li class="${i <= now ? "on" : ""}">${s}</li>`).join("")}</ol>`;
+const summary = extra => `<aside class="box"><h2>Your order</h2>${lines().map(p => `<div class="row"><span>${safe(p.name)} × ${cart[p.id]}</span><span>${rupees(p.price * cart[p.id])}</span></div>`).join("")}
+  <div class="row"><span>Delivery</span><span>${rupees(delivery)}</span></div><div class="row sum"><span>Total</span><span>${rupees(goods() + delivery)}</span></div>${extra || ""}</aside>`;
+const message = '<p class="message" id="message" role="alert"></p>';
+const deliverTo = () => `<p class="hint" style="margin:12px 0 0">Deliver to ${safe(address.name)}, ${safe(address.street)}, ${safe(address.city)} ${safe(address.pin)}. <a href="#address">Change</a></p>`;
+
+const pages = {
+  login: () => `<form class="box small" id="login"><h1>Log in to QuickCart</h1>${message}
+    <label>User name<input name="username" autocomplete="off" autocapitalize="none" required></label>
+    <label>Password<input name="password" type="password" autocomplete="off" required></label>
+    <button class="wide">Log in</button><p class="hint" style="margin:16px 0 0">New here? <a href="#signup">Create an account</a><br>Or use the practice customer: <b>shreya</b>, password <b>test</b></p></form>`,
+  signup: () => `<form class="box small" id="signup"><h1>Create an account</h1>${message}
+    <label>Your name<input name="name" autocomplete="off" maxlength="60" required></label>
+    <label>User name <small>(3 to 20 letters or numbers)</small><input name="username" autocomplete="off" autocapitalize="none" pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters or numbers, without spaces" required></label>
+    <label>Password <small>(at least 6 characters)</small><input name="password" type="password" autocomplete="new-password" minlength="6" maxlength="100" required></label>
+    <p class="hint"><b>Invent a new password.</b> Never use one from your email, bank or another website.${DEMO ? " In this demo, the account stays in this browser." : ""}</p>
+    <button class="wide">Create account</button><p class="hint" style="margin:16px 0 0">You have an account? <a href="#login">Log in</a></p></form>`,
+  store: () => `<div class="top"><h1>Welcome${customer ? ", " + safe(customer.name) : " to QuickCart"}</h1><input id="search" type="search" placeholder="Search, for example: pen" aria-label="Search products"></div><div class="items" id="items"></div>`,
+  product: p => `<div class="box"><div class="big">${picture(p.id)}<div><h1>${safe(p.name)}</h1><p>${safe(p.about)}</p><p class="price">${rupees(p.price)}</p>${stockLine(p.id)}<p>${buyButton(p)}</p><a href="#store">Back to the store</a></div></div></div>`,
+  cart: () => !count() ? `<div class="box small"><h1>Your cart is empty</h1><a class="button" href="#store">Go to the store</a></div>` : `${path(0)}<div class="two"><section class="box"><h1>Your cart</h1>
+    ${lines().map(p => `<div class="row"><span><b>${safe(p.name)}</b><br><span class="hint">${rupees(p.price)} each</span></span><span class="step"><button class="light" data-less="${p.id}" aria-label="One ${safe(p.name)} less">−</button><b>${cart[p.id]}</b><button class="light" data-more="${p.id}" aria-label="One ${safe(p.name)} more">+</button></span></div>`).join("")}
+    <p style="margin:16px 0 0"><a href="#store">Add more products</a></p></section>${summary('<a class="button go wide" href="#address" style="margin-top:14px">Continue to address</a>')}</div>`,
+  address: () => { const a = address || {}; const box = (name, label, more = "") => `<label>${label}<input name="${name}" value="${safe(a[name] || "")}" autocomplete="off" required ${more}></label>`;
+    return `${path(1)}<div class="two"><form class="box" id="address"><h1>Where should we deliver?</h1>${message}<p class="hint">You can invent an address. <button type="button" class="plain" id="fill">Fill in a practice address</button></p>
+    ${box("name", "Full name", 'maxlength="80"')}${box("phone", "Phone <small>(10 digits)</small>", 'inputmode="numeric" pattern="[0-9]{10}" title="10 digits"')}${box("street", "House and street", 'maxlength="120"')}
+    <div class="pair">${box("city", "City", 'maxlength="60"')}${box("pin", "PIN code <small>(6 digits)</small>", 'inputmode="numeric" pattern="[0-9]{6}" title="6 digits"')}</div><button class="go wide">Continue to payment</button></form>${summary()}</div>`; },
+  payment: () => `${path(2)}<div class="two"><form class="box pay" id="payment"><p class="by">PracticePay</p><h1>How do you want to pay?</h1>${message}
+    <div class="ways"><button type="button" data-method="card" aria-pressed="${method === "card"}">Card</button><button type="button" data-method="upi" aria-pressed="${method === "upi"}">UPI</button></div>
+    <p class="hint">PracticePay is a pretend payment company. Only practice values work: <button type="button" class="plain" id="fill">Fill in one that works</button> or <button type="button" class="plain" id="fill-bad">one that the bank refuses</button></p>
+    ${method === "card" ? `<label>Card number<input name="number" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="4111 1111 1111 1111" required></label>
+    <div class="pair"><label>Expiry<input name="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5" required></label><label>CVV<input name="cvv" inputmode="numeric" autocomplete="off" maxlength="3" required></label></div>`
+    : `<label>UPI ID<input name="upi" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="success@practice" required></label>`}
+    <button class="go wide">Pay ${rupees(goods() + delivery)}</button></form>${summary(deliverTo())}</div>`,
+  bank: () => `${path(3)}<div class="two"><form class="box pay" id="bank"><p class="by">Practice Bank</p><h1>Do you approve ${rupees(payment.amount)}?</h1>${message}
+    <div class="row"><span>To</span><b>QuickCart</b></div><div class="row"><span>From</span><b>${safe(payment.paid_with)}</b></div>
+    <p class="code">A real bank sends a code to your phone. Your practice code is <b>${BANK_CODE}</b></p>
+    <label>Code<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
+    <button class="go wide">Approve ${rupees(payment.amount)}</button><button type="button" class="light wide" id="cancel" style="margin-top:10px">Cancel the payment</button></form>${summary(deliverTo())}</div>`,
+  done: () => `<div class="box done"><div class="tick" aria-hidden="true">✓</div><h1>Payment accepted. Order placed!</h1><p>Thank you, ${safe(customer.name)}. Your order number is <b>QC-${lastOrder.number}</b>.</p>
+    <div class="when">Expected delivery<b>${day(lastOrder.delivery_on)}</b></div><a class="button" href="#orders">See my orders</a> <a class="button light" href="#store">Back to the store</a></div>`,
+  orders: list => `<h1>My orders</h1>${list.map(o => `<article class="box order"><div class="head"><span><b>QC-${o.number}</b><br><span class="hint">Placed on ${day(o.placed_on)}</span></span><span class="tag" style="align-self:center">Order placed</span></div>
+    <h2 style="margin:0">Invoice</h2>${o.items.map(i => `<div class="row"><span>${safe((find(i.id) || { name: i.id }).name)} × ${i.quantity}</span><span>${rupees(i.price * i.quantity)}</span></div>`).join("")}
+    <div class="row sum"><span>Total, with delivery</span><span>${rupees(o.total)}</span></div><p style="margin:10px 0 4px"><b>Expected delivery: ${day(o.delivery_on)}</b></p>
+    <p class="hint" style="margin:0">To ${safe(o.address.name)}, ${safe(o.address.street)}, ${safe(o.address.city)} ${safe(o.address.pin)}. ${safe(o.paid_with)}.</p></article>`).join("") || `<div class="box"><p>You have no orders yet.</p><a class="button" href="#store">Go to the store</a></div>`}`,
+};
+
+function menu(page) {
+  const link = (to, text) => `<a href="#${to}" ${page === to ? 'aria-current="page"' : ""}>${text}</a>`;
+  $("menu").innerHTML = `<a class="brand" href="#store">Quick<i>Cart</i></a>` + link("store", "Store") + (customer ? link("orders", "My orders") : "") + link("cart", `Cart<span class="count">${count()}</span>`) + (customer ? '<button id="logout">Log out</button>' : link("login", "Log in"));
+}
+function showItems() {
+  const word = $("search").value.trim().toLowerCase(), found = products.filter(p => (p.name + " " + p.about).toLowerCase().includes(word));
+  $("items").innerHTML = found.map(p => `<article class="item">${picture(p.id)}<div><h2><a href="#product-${p.id}">${safe(p.name)}</a></h2><p>${safe(p.about)}</p>${stockLine(p.id)}<footer><span class="price">${rupees(p.price)}</span>${buyButton(p)}</footer></div></article>`).join("") || "<p>Nothing found. Try another word.</p>";
+}
+let turn = 0;
+async function show() {
+  const mine = ++turn;
+  let page = location.hash.slice(1) || "store", item = null;
+  if (page.startsWith("product-")) { item = find(page.slice(8)); page = "product"; }
+  if (!pages[page] || (page === "product" && !item)) page = "store";
+  if (!customer && ["address", "payment", "bank", "done", "orders"].includes(page)) { notice = page === "address" ? "Please log in to buy. Your cart is safe." : ""; afterLogin = page; page = "login"; }      // looking is free, buying needs a login
+  if (customer && ["login", "signup"].includes(page)) page = "store";
+  if (["address", "payment", "bank"].includes(page) && !count()) page = "cart";
+  if (["payment", "bank"].includes(page) && !address) page = "address";
+  if (page === "bank" && (!payment || payment.amount !== goods() + delivery)) page = "payment";      // the cart changed: pay again
+  if (page === "done" && !lastOrder) page = "orders";
+  try {
+    const list = page === "orders" ? (await call("orders")).orders : null;
+    if (page === "store") await askStock(products.map(p => p.id));
+    if (page === "product") await askStock([item.id]);
+    if (mine !== turn) return;      // the customer is already on another page
+    $("main").innerHTML = pages[page](item || list);
+  } catch (problem) { $("main").innerHTML = `<div class="box small"><p class="message">${safe(problem.message)}</p><button id="again">Try again</button></div>`; }
+  if (notice && $("message")) { $("message").textContent = notice; $("message").classList.add("info"); notice = ""; }
+  menu(page); if (page === "store") showItems(); window.scrollTo(0, 0);
+}
+const go = page => { if (location.hash === "#" + page) show(); else location.hash = page; };
+
+// ---------- What happens on a click, and when a form is sent
+document.addEventListener("click", async event => {
+  const b = event.target.closest("button"); if (!b) return;
+  if (b.dataset.more || b.dataset.less) {
+    change(b.dataset.more || b.dataset.less, b.dataset.more ? 1 : -1);
+    if ($("items")) { showItems(); menu("store"); } else await show();
+    const key = b.dataset.more ? "more" : "less", id = b.dataset[key]; (document.querySelector(`[data-${key}="${id}"]`) || document.querySelector(`[data-more="${id}"]`) || $("main")).focus();
+  }
+  if (b.id === "again") start();
+  if (b.id === "logout") { try { await call("logout", {}); } catch {} customer = address = lastOrder = payment = null; afterLogin = "store"; go("store"); }
+  if (b.dataset.method) { method = b.dataset.method; show(); }
+  if (b.id === "cancel") { payment = null; notice = "You cancelled the payment. Nothing was paid."; go("payment"); }
+  if (b.id === "fill" || b.id === "fill-bad") {
+    const values = $("payment") ? PRACTICE[method][b.id === "fill" ? "good" : "bad"] : { name: customer.name, phone: "9000000000", street: "12 Practice Road", city: "Bengaluru", pin: "560001" };
+    for (const [name, value] of Object.entries(values)) b.form.elements[name].value = value;
+  }
+});
+document.addEventListener("input", event => { if (event.target.id === "search") showItems(); });
+document.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.target, button = form.querySelector("button:not([type=button])"), data = Object.fromEntries(new FormData(form));
+  button.disabled = true; $("message").textContent = ""; $("message").classList.remove("info");
+  try {
+    if (form.id === "login" || form.id === "signup") { customer = (await call(form.id, data)).customer; const next = afterLogin; afterLogin = "store"; go(next); }
+    if (form.id === "address") { address = data; go("payment"); }
+    if (form.id === "payment") {
+      // Anything else never leaves this browser
+      if (!Object.values(PRACTICE[method]).some(values => same(values, data))) throw new Error("Not accepted. PracticePay knows only the practice values. Never type a real card or UPI ID.");
+      payment = (await call("payments", { cart, method, details: plain(data) })).payment; go("bank");
+    }
+    if (form.id === "bank") {
+      lastOrder = (await call("orders", { cart, address, payment: payment.token, code: data.code.trim() })).order; cart = {}; payment = null; store.set("cart", cart); go("done");
+    }
+  } catch (problem) { button.disabled = false; $("message").textContent = problem.message; $("message").scrollIntoView({ block: "center" }); }
+});
+async function start() {
+  try { ({ products, delivery } = await call("products")); customer = await call("me").then(me => me.customer, () => null); show(); }      // the store opens also when nobody can log in
+  catch (problem) { menu(); $("main").innerHTML = `<div class="box small"><p class="message">${safe(problem.message)}</p><button id="again">Try again</button></div>`; }
+}
+window.addEventListener("hashchange", show);
+if (DEMO) $("where").innerHTML = ' This is the demo: your orders stay in this browser. <a href="module-00.html">Back to Module 0</a>';
+start();
+</script>
+</body>
+</html>

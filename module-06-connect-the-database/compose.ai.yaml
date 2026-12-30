@@ -1,0 +1,24 @@
+# An AI assistant was asked: "Write a Compose file for my Python shop with a PostgreSQL database. The orders must survive a restart."
+services:
+  shop:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: localhost
+      DB_PASSWORD: practice-only-123
+    depends_on:
+      - db
+
+  db:
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: quickcart
+      POSTGRES_PASSWORD: practice-only-123
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

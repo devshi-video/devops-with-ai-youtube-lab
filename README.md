@@ -9,7 +9,8 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 | 3 | [Server Storage Exhausted - The disk is full](module-03-disk-full/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-03%2Fdevcontainer.json) |
 | 4 | [Exposed Database Credentials - A password was pushed to GitHub](module-04-leaked-password/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json) |
 | 5 | [Environment Inconsistencies - Pack the shop in a box](module-05-pack-the-shop/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json) |
-| 6 to 16 | Coming | |
+| 6 | [Database Connection Failures - Connect the shop to its database](module-06-connect-the-database/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-06%2Fdevcontainer.json) |
+| 7 to 16 | Coming | |
 
 ## Set this once, before your first lab
 
@@ -51,6 +52,7 @@ Both work, and the lab steps are the same. Codespaces is the easy way, because e
 | **3** | Docker. The practice server runs inside it, so your own disk stays safe |
 | **4** | Git and Python. The lab gets the rest by itself |
 | **5** | Docker |
+| **6** | Docker, and Python 3 for one small test program |
 
 Finish Module 2 first, then get the labs:
 
