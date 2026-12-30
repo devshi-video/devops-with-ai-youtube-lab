@@ -2,6 +2,8 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-02%2Fdevcontainer.json)
 
+> **First time?** [Set your idle timeout to 15 minutes and your retention period to 7 days](https://github.com/settings/codespaces), before you click the button. [Why?](../README.md#set-this-once-before-your-first-lab)
+
 **Time:** 20 to 30 minutes, mostly downloads. **Goal:** get 8 of 8 on the check.
 
 In a codespace, Git, Python and Docker are already installed. You add the AI part. On your own laptop, first follow the student guide for your system.

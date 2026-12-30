@@ -11,6 +11,24 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 | 5 | [Environment Inconsistencies - Pack the shop in a box](module-05-pack-the-shop/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json) |
 | 6 to 16 | Coming | |
 
+## Set this once, before your first lab
+
+A codespace uses your free hours while it runs, and your free storage until it is deleted. Two settings take care of both. They take one minute.
+
+**[Open your Codespaces settings](https://github.com/settings/codespaces)** (sign in to GitHub first), scroll down, and change these two:
+
+| Setting | Type this | What it does |
+| --- | --- | --- |
+| **Default idle timeout** | `15` minutes | Stops the codespace when you do nothing for 15 minutes. The normal value is 30. Your files stay |
+| **Default retention period** | `7` days | Deletes a stopped codespace after 7 days. The normal value is 30 |
+
+Click **Save** after each one.
+
+- **Do this before you create a codespace.** The new values are only for codespaces that you create afterwards.
+- **Why not 0 days?** With `0`, GitHub deletes the codespace as soon as it stops. If you watch the video for 15 minutes without typing, your work is gone. Use `0` only if you finish every lab in one go.
+- **When a codespace stops:** open it again at [github.com/codespaces](https://github.com/codespaces). Your files are there, but start the shop again with the lab's start command.
+- **When you finish a lab:** you can delete it yourself on the same page. Select the three dots, then **Delete**.
+
 ## How to use a lab
 
 1. Click the button, then **Create new codespace**. The first start takes a few minutes.
@@ -20,7 +38,7 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 
 The codespace is created in **your own** GitHub account and already has the lab files and tools. You do not need to clone or fork this repository. If you do work in a fork, start the codespace from your fork (**Code → Codespaces → three dots → New with options**), because the buttons above always open this original repository.
 
-**Free limit:** GitHub Free accounts get [120 compute hours a month](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). A 2-core machine uses two per hour, so that is 60 hours. When you finish, stop it at [github.com/codespaces](https://github.com/codespaces).
+**Free limit:** GitHub Free accounts get [120 compute hours a month](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). A 2-core machine uses two per hour, so that is 60 hours. When you finish, stop or delete it at [github.com/codespaces](https://github.com/codespaces).
 
 **On your own laptop:** `git clone https://github.com/devshi-video/devops-with-ai-youtube-lab.git`
 
