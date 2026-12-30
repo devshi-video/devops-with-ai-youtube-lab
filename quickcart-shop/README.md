@@ -2,6 +2,8 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fquickcart-shop%2Fdevcontainer.json)
 
+> **First time?** [Set your idle timeout to 15 minutes and your retention period to 7 days](https://github.com/settings/codespaces), before you click the button. [Why?](../README.md#set-this-once-before-your-first-lab)
+
 This is the shop of the course. You run it, repair it, and at the end you deploy it yourself.
 
 > **Practice only.** Nothing is sold, and the card is not real. Never type a real card, UPI ID, password or address.
