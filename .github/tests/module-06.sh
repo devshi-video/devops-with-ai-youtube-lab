@@ -3,7 +3,7 @@ no() { if "$@"; then echo "This should have failed: $*"; exit 1; fi; }
 root=$PWD; cd module-06-connect-the-database
 no ./check.sh
 block() { sed -n "/^## $1/,/^## /p" README.md | awk -v k="$2" -v n="$3" '$0=="```"k{c++;on=1;next} /^```/{on=0} on&&c==n'; }      # the n-th block of a step, exactly as in the README
-stock() { curl -fs localhost:8000/api/products/notebook | tr -d ' \n' | grep -o '"left":[0-9]*' | cut -d: -f2; }
+stock() { local n; n=$(curl -fs localhost:8000/api/products/notebook | tr -d ' \n' | grep -o '"left":[0-9]*' | cut -d: -f2) || true; [ -n "$n" ] && echo "$n"; }
 order() { python3 "$root/quickcart-shop/test-order.py"; }
 ready() { for _ in $(seq 30); do stock && return 0; sleep 1; done; return 1; }
 say() { echo "=== $*"; }
