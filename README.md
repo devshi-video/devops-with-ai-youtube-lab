@@ -40,7 +40,28 @@ The codespace is created in **your own** GitHub account and already has the lab 
 
 **Free limit:** GitHub Free accounts get [120 compute hours a month](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). A 2-core machine uses two per hour, so that is 60 hours. When you finish, stop or delete it at [github.com/codespaces](https://github.com/codespaces).
 
-**On your own laptop:** `git clone https://github.com/devshi-video/devops-with-ai-youtube-lab.git`
+## Codespaces or your own computer?
+
+Both work, and the lab steps are the same. Codespaces is the easy way, because everything is installed. On your own computer, you use no free hours.
+
+| Lab | You need on your own computer |
+| --- | --- |
+| **1** | Python |
+| **2** | Nothing yet. This module installs Git, Python, Docker and a free AI model |
+| **3** | Docker. The practice server runs inside it, so your own disk stays safe |
+| **4** | Git, Python and `git-filter-repo` |
+| **5** | Docker |
+
+Finish Module 2 first, then get the labs:
+
+```bash
+git clone https://github.com/devshi-video/devops-with-ai-youtube-lab.git
+cd devops-with-ai-youtube-lab
+```
+
+- **Windows:** use the Ubuntu window from Module 2, not PowerShell.
+- **The shop** opens at `http://localhost:8000`.
+- **New labs:** run `git pull` in this folder to get them.
 
 ---
 
