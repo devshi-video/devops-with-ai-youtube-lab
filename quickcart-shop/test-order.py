@@ -14,10 +14,11 @@ def post(path, data, cookie=""):
 
 try:
     cookie = post("/api/login", {"username": "shreya", "password": "test"}).headers["Set-Cookie"].split(";")[0]
+    cart = {"notebook": 1}
+    payment = json.load(post("/api/payments", {"cart": cart, "method": "card", "details": {"number": "4111111111111111", "expiry": "12/30", "cvv": "123"}}, cookie))["payment"]
     order = json.load(post("/api/orders", {
-        "cart": {"notebook": 1},
-        "address": {"name": "Shreya", "phone": "9000000000", "street": "12 Practice Road", "city": "Bengaluru", "pin": "560001"},
-        "card": {"number": "4111111111111111", "expiry": "12/30", "cvv": "123"}}, cookie))["order"]
+        "cart": cart, "payment": payment["token"], "code": "123456",
+        "address": {"name": "Shreya", "phone": "9000000000", "street": "12 Practice Road", "city": "Bengaluru", "pin": "560001"}}, cookie))["order"]
     print(f"Order placed! Number QC-{order['number']}, delivery on {order['delivery_on']}")
 except urllib.error.HTTPError as problem:
     sys.exit(f"{json.load(problem)['error']} (Error {problem.code})")

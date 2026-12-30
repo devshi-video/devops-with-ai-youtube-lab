@@ -45,7 +45,8 @@ Never start with the server. First check what the customer sees. In the browser:
 2. Search for `note`.
 3. Press **Add to cart**.
 4. Open the **Cart**, and continue to the address. Press **Fill in a practice address**.
-5. Press **Fill in the practice card**, and pay.
+5. Choose **Card**, press **Fill in one that works**, and press **Pay**.
+6. The bank asks for a code. Type `123456`, and press **Approve**.
 
 What works, and what does not?
 
@@ -58,7 +59,8 @@ What works, and what does not?
 | Search | Works |
 | Add to cart | Works |
 | Cart and address | Works |
-| **Pay, and place the order** | **Sorry, we could not save your order. (Error 500)** |
+| Payment | Works |
+| **Approve, and place the order** | **Sorry, we could not save your order. (Error 500)** |
 
 Meera is right. Error 500 means that something went wrong on the **server**, not in your browser. So that is where we look.
 
@@ -240,7 +242,7 @@ df -h /srv/quickcart
 
 </details>
 
-**Can customers order again?** Go back to the browser, where the payment page is still open. Press **Pay** again. (If you closed the page, your cart is still there. Fill in the address and the card once more.)
+**Can customers order again?** Go back to the browser, where the page of the bank is still open. Press **Approve** again. (If you closed the page, your cart is still there. Fill in the address and pay once more.)
 
 > Payment accepted. Order placed!
 

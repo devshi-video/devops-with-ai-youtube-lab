@@ -19,7 +19,8 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS customers (username TEXT PRIMARY KEY, name TEXT NOT NULL, password_hash TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS secrets   (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS orders    (number INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL,
-                                      address TEXT NOT NULL, paid_with TEXT NOT NULL, placed_on TEXT NOT NULL, delivery_on TEXT NOT NULL);
+                                      address TEXT NOT NULL, paid_with TEXT NOT NULL, placed_on TEXT NOT NULL, delivery_on TEXT NOT NULL,
+                                      payment TEXT UNIQUE);
 """
 
 def connect():
@@ -36,9 +37,16 @@ def prepare():
         db.execute("INSERT INTO secrets VALUES ('login', ?)", (secrets.token_hex(32),))
         db.execute("INSERT INTO sqlite_sequence VALUES ('orders', 1000)")       # the first order is number 1001
 
-def signer():
-    """Signs the login of a customer, so that nobody can invent one. Nothing is written to the disk."""
-    with connect() as db: return URLSafeTimedSerializer(db.execute("SELECT value FROM secrets WHERE name = 'login'").fetchone()["value"])
+def signer(purpose="login"):
+    """Signs a login or a payment, so that nobody can invent one. Nothing is written to the disk."""
+    with connect() as db: return URLSafeTimedSerializer(db.execute("SELECT value FROM secrets WHERE name = 'login'").fetchone()["value"], salt=purpose)
+
+def sign_up(username, name, password):
+    """Returns False if the user name is already taken. Only the hash of the password is saved."""
+    with connect() as db, db:
+        if db.execute("SELECT 1 FROM customers WHERE username = ?", (username,)).fetchone(): return False
+        db.execute("INSERT INTO customers VALUES (?, ?, ?)", (username, name, generate_password_hash(password)))
+    return True
 
 def log_in(username, password):
     """Returns a login token, or None if the name or the password is wrong."""
@@ -53,12 +61,14 @@ def who_is(token):
         row = db.execute("SELECT username, name FROM customers WHERE username = ?", (username,)).fetchone()
         return dict(row) if row else None
 
-def save_order(username, items, total, address, paid_with):
+def save_order(username, items, total, address, paid_with, payment=None):
+    """One payment makes one order. If the same payment comes twice, the customer gets the first order again."""
     today = datetime.now(INDIA).date()
     delivery = today + timedelta(days=DELIVERY_DAYS)
     with connect() as db, db:
-        number = db.execute("INSERT INTO orders (username, items, total, address, paid_with, placed_on, delivery_on) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            (username, json.dumps(items), total, json.dumps(address), paid_with, today.isoformat(), delivery.isoformat())).lastrowid
+        old = db.execute("SELECT number FROM orders WHERE payment = ?", (payment,)).fetchone()
+        number = old["number"] if old else db.execute("INSERT INTO orders (username, items, total, address, paid_with, placed_on, delivery_on, payment) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                            (username, json.dumps(items), total, json.dumps(address), paid_with, today.isoformat(), delivery.isoformat(), payment)).lastrowid
     return next(order for order in orders_of(username) if order["number"] == number)
 
 def orders_of(username):

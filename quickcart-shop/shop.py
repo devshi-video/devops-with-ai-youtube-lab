@@ -7,6 +7,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request
 
 import database
+import gateway
 import prices
 from logs import DEBUG, log
 from products import PRODUCTS
@@ -15,11 +16,20 @@ app = Flask(__name__)
 PAGE = Path(__file__).with_name("shop.html").read_text(encoding="utf-8")
 PRICE = {product["id"]: product["price"] for product in PRODUCTS}
 
-# The only card that this practice shop accepts. It is not a real card.
-CARD = {"number": "4111111111111111", "expiry": "12/30", "cvv": "123"}
-
 def error(message, code):
     return jsonify(error=message), code
+
+def not_saved(what, problem):
+    """The database could not write. Say it to the customer, and write the reason into the log."""
+    full = shutil.disk_usage(Path(database.FILE).resolve().parent).free < 65536
+    log(f"ERROR could not save {what}: {'No space left on device' if full else problem}")
+    return error(f"Sorry, we could not save your {what}.", 500)
+
+def read_cart(data):
+    """Returns the items and the total. The server counts, not the browser."""
+    items = [{"id": str(item), "quantity": int(quantity), "price": PRICE[item]} for item, quantity in data["cart"].items()]
+    if not items or not all(1 <= item["quantity"] <= 99 for item in items): raise ValueError
+    return items, sum(item["price"] * item["quantity"] for item in items) + prices.DELIVERY
 
 def customer():
     return database.who_is(request.cookies.get("login", ""))
@@ -36,6 +46,19 @@ def health():
 @app.get("/api/products")
 def products():
     return jsonify(products=PRODUCTS, delivery=prices.DELIVERY)
+
+@app.post("/api/signup")
+def sign_up():
+    data = request.get_json(silent=True) or {}
+    username, name, password = str(data.get("username", "")).strip().lower(), str(data.get("name", "")).strip(), str(data.get("password", ""))
+    if not re.fullmatch(r"[a-z0-9_]{3,20}", username): return error("The user name needs 3 to 20 letters or numbers, without spaces.", 400)
+    if not 1 <= len(name) <= 60: return error("Please fill in your name.", 400)
+    if not 6 <= len(password) <= 100: return error("The password needs at least 6 characters.", 400)
+    try:
+        if not database.sign_up(username, name, password): return error("This user name is already taken. Choose another one.", 409)
+    except sqlite3.Error as problem: return not_saved("account", problem)
+    log(f"INFO new customer {username}")
+    return login()
 
 @app.post("/api/login")
 def login():
@@ -62,28 +85,32 @@ def my_orders():
     if not who: return error("Please log in first.", 401)
     return jsonify(orders=database.orders_of(who["username"]))
 
+@app.post("/api/payments")
+def start_payment():
+    who = customer()
+    if not who: return error("Please log in first.", 401)
+    data = request.get_json(silent=True) or {}
+    try: _, total = read_cart(data)
+    except (KeyError, TypeError, ValueError, AttributeError): return error("The cart is empty or not correct.", 400)
+    details = data.get("details") if isinstance(data.get("details"), dict) else {}
+    try: return jsonify(payment=gateway.start(who["username"], total, data.get("method"), details)), 201
+    except gateway.Refused as refused: return error(str(refused), 402)
+
 @app.post("/api/orders")
 def place_order():
     who = customer()
     if not who: return error("Please log in first.", 401)
     data = request.get_json(silent=True) or {}
-    try:
-        cart = {str(item): int(quantity) for item, quantity in data["cart"].items()}
-        items = [{"id": item, "quantity": quantity, "price": PRICE[item]} for item, quantity in cart.items()]
-        if not items or not all(1 <= item["quantity"] <= 99 for item in items): raise ValueError
+    try: items, total = read_cart(data)
     except (KeyError, TypeError, ValueError, AttributeError): return error("The cart is empty or not correct.", 400)
     try:
         address = {field: str(data["address"][field]).strip()[:120] for field in ("name", "phone", "street", "city", "pin")}
         if not all(address.values()) or not re.fullmatch(r"\d{10}", address["phone"]) or not re.fullmatch(r"\d{6}", address["pin"]): raise ValueError
     except (KeyError, TypeError, ValueError): return error("The address is not complete.", 400)
-    if data.get("card") != CARD: return error("Payment refused. This shop accepts only the practice card.", 402)
-    total = sum(item["price"] * item["quantity"] for item in items) + prices.DELIVERY      # the server counts, not the browser
-    try:
-        order = database.save_order(who["username"], items, total, address, "Practice card ending in 1111")
-    except sqlite3.Error as problem:
-        full = shutil.disk_usage(Path(database.FILE).resolve().parent).free < 65536
-        log(f"ERROR could not save order: {'No space left on device' if full else problem}")
-        return error("Sorry, we could not save your order.", 500)
+    try: payment = gateway.approve(data.get("payment"), data.get("code"), who["username"], total)
+    except gateway.Refused as refused: return error(str(refused), 402)
+    try: order = database.save_order(who["username"], items, total, address, payment["paid_with"], payment["id"])
+    except sqlite3.Error as problem: return not_saved("order", problem)
     log(f"INFO order {order['number']} saved, {total} rupees")
     return jsonify(order=order), 201
 

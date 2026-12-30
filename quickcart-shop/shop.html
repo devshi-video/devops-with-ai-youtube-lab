@@ -26,6 +26,7 @@ label{display:block;font-weight:600;margin-bottom:14px}label small,.hint{font-we
 .message{border-radius:10px;padding:12px 14px;margin:0 0 14px;background:#fdeceb;color:var(--bad);font-weight:600}.message:empty{display:none}
 .path{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 22px;font-size:15px;color:var(--soft)}.path li{flex:1;border-top:5px solid var(--line);padding-top:6px}.path .on{border-color:var(--go);color:var(--ink);font-weight:650}
 .card{background:linear-gradient(130deg,#0b4f6c,#1a7f8f);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px}.card b{display:block;font:650 21px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1px}.card span{margin-right:20px}
+.pay{border-top:6px solid #5b3fa0}.pay h1{margin-top:0}.pay .by{color:#5b3fa0;font-weight:700}.pay .go{background:#5b3fa0}.ways{display:flex;gap:10px;margin:0 0 16px}.ways button{flex:1;background:#fff;color:var(--ink);border:2px solid var(--line)}.ways button[aria-pressed=true]{border-color:#5b3fa0;background:#f3effb}.code{background:#f3effb;border-radius:10px;padding:12px 14px}.code b{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:3px}
 .done{text-align:center;max-width:600px;margin:0 auto}.tick{width:74px;height:74px;border-radius:50%;background:var(--go);color:#fff;font-size:42px;line-height:74px;margin:0 auto 16px}.when{background:#e8f5ee;border-radius:12px;padding:16px;margin:18px 0}.done .button{margin:4px 3px}.when b{display:block;font-size:22px;color:var(--go)}
 .order{margin-bottom:18px}.order .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}.tag{background:#e8f5ee;color:var(--go);font-weight:650;border-radius:20px;padding:2px 13px}
 @media(max-width:560px){.brand{width:100%}header>div{justify-content:space-between;gap:4px 10px}.plain{padding-left:0}}
@@ -48,7 +49,12 @@ const day = date => new Date(date + "T12:00:00").toLocaleDateString("en-GB", { w
 const memory = {};      // used when the browser does not allow us to store anything
 const store = { get(k) { try { return JSON.parse(localStorage.getItem("quickcart." + k)); } catch { return memory[k] ?? null; } },
                 set(k, v) { memory[k] = v; try { localStorage.setItem("quickcart." + k, JSON.stringify(v)); } catch {} } };
-const CARD = { number: "4111111111111111", expiry: "12/30", cvv: "123" };      // not a real card
+// PracticePay knows only these practice values. None of them is real
+const PRACTICE = { card: { good: { number: "4111 1111 1111 1111", expiry: "12/30", cvv: "123" }, bad: { number: "4000 0000 0000 0002", expiry: "12/30", cvv: "123" } },
+                   upi: { good: { upi: "success@practice" }, bad: { upi: "fail@practice" } } };
+const BANK_CODE = "123456";
+const plain = details => Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v.replace(/\s/g, "").toLowerCase()]));
+const same = (a, b) => JSON.stringify(plain(a)) === JSON.stringify(plain(b));
 
 // ---------- The server, or the demo that plays the server
 async function call(path, data) {
@@ -61,25 +67,38 @@ async function call(path, data) {
   if (!answer.ok) throw new Error(result.error + (answer.status >= 500 ? ` (Error ${answer.status})` : ""));
   return result;
 }
-function demo(path, data) {
-  const orders = store.get("orders") || [];
+const secret = async text => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("quickcart " + text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function demo(path, data) {
+  const me = store.get("customer"), mine = "orders." + (me || {}).username, orders = store.get(mine) || [], people = store.get("people") || [];
   if (path === "products") return DEMO;
-  if (path === "me") return { customer: store.get("customer") };
+  if (path === "me") return { customer: me };
   if (path === "logout") { store.set("customer", null); return {}; }
   if (path === "login") {
-    if (data.username.trim().toLowerCase() !== "shreya" || data.password !== "test") throw new Error("The user name or the password is wrong.");
-    store.set("customer", { username: "shreya", name: "Shreya" }); return { customer: store.get("customer") };
+    const username = data.username.trim().toLowerCase(), found = username === "shreya" ? data.password === "test" && { username, name: "Shreya" } : people.find(p => p.username === username);
+    if (!found || (found.hash && found.hash !== await secret(username + data.password))) throw new Error("The user name or the password is wrong.");
+    store.set("customer", { username, name: found.name }); return { customer: store.get("customer") };
+  }
+  if (path === "signup") {
+    const username = data.username.trim().toLowerCase(), name = data.name.trim();
+    if (!name) throw new Error("Please fill in your name.");
+    if (username === "shreya" || people.some(p => p.username === username)) throw new Error("This user name is already taken. Choose another one.");
+    store.set("people", [...people, { username, name, hash: await secret(username + data.password) }]); return demo("login", data);
+  }
+  if (path === "payments") {
+    if (same(data.details, PRACTICE[data.method].bad)) throw new Error("The bank refused this payment. Nothing was paid. Try another way to pay.");
+    return { payment: { token: "demo", amount: goods() + delivery, paid_with: data.method === "upi" ? "Practice UPI " + data.details.upi : "Practice card ending in 1111" } };
   }
   if (path === "orders" && !data) return { orders };
+  if (data.code !== BANK_CODE) throw new Error("The code is wrong. Nothing was paid.");
   const date = plus => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(Date.now() + plus * 864e5));
   const items = Object.entries(data.cart).map(([id, quantity]) => ({ id, quantity, price: find(id).price }));
   const order = { number: 1001 + orders.length, items, total: items.reduce((s, i) => s + i.price * i.quantity, DEMO.delivery), address: data.address,
-                  paid_with: "Practice card ending in 1111", placed_on: date(0), delivery_on: date(2) };
-  store.set("orders", [order, ...orders]); return { order };
+                  paid_with: payment.paid_with, placed_on: date(0), delivery_on: date(2) };
+  store.set(mine, [order, ...orders]); return { order };
 }
 
 // ---------- What we know
-let customer = null, afterLogin = "store", products = [], delivery = 0, cart = store.get("cart") || {}, address = null, lastOrder = null;
+let customer = null, afterLogin = "store", products = [], delivery = 0, cart = store.get("cart") || {}, address = null, lastOrder = null, method = "card", payment = null, notice = "";
 const find = id => products.find(p => p.id === id);
 const lines = () => Object.keys(cart).map(find).filter(Boolean);
 const goods = () => lines().reduce((sum, p) => sum + p.price * cart[p.id], 0);
@@ -100,16 +119,23 @@ const art = {
 const picture = id => { const [back, shapes] = art[id] || ["#e4eef3", ""]; return `<svg viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="150" fill="${back}"/>${shapes}</svg>`; };
 
 // ---------- The pages
-const path = now => `<ol class="path" aria-label="Steps">${["Cart", "Address", "Payment"].map((s, i) => `<li class="${i <= now ? "on" : ""}">${s}</li>`).join("")}</ol>`;
+const path = now => `<ol class="path" aria-label="Steps">${["Cart", "Address", "Payment", "Bank"].map((s, i) => `<li class="${i <= now ? "on" : ""}">${s}</li>`).join("")}</ol>`;
 const summary = extra => `<aside class="box"><h2>Your order</h2>${lines().map(p => `<div class="row"><span>${safe(p.name)} × ${cart[p.id]}</span><span>${rupees(p.price * cart[p.id])}</span></div>`).join("")}
   <div class="row"><span>Delivery</span><span>${rupees(delivery)}</span></div><div class="row sum"><span>Total</span><span>${rupees(goods() + delivery)}</span></div>${extra || ""}</aside>`;
 const message = '<p class="message" id="message" role="alert"></p>';
+const deliverTo = () => `<p class="hint" style="margin:12px 0 0">Deliver to ${safe(address.name)}, ${safe(address.street)}, ${safe(address.city)} ${safe(address.pin)}. <a href="#address">Change</a></p>`;
 
 const pages = {
   login: () => `<form class="box small" id="login"><h1>Log in to QuickCart</h1>${message}
     <label>User name<input name="username" autocomplete="off" autocapitalize="none" required></label>
     <label>Password<input name="password" type="password" autocomplete="off" required></label>
-    <button class="wide">Log in</button><p class="hint" style="margin:16px 0 0">Practice customer: <b>shreya</b>, password <b>test</b></p></form>`,
+    <button class="wide">Log in</button><p class="hint" style="margin:16px 0 0">New here? <a href="#signup">Create an account</a><br>Or use the practice customer: <b>shreya</b>, password <b>test</b></p></form>`,
+  signup: () => `<form class="box small" id="signup"><h1>Create an account</h1>${message}
+    <label>Your name<input name="name" autocomplete="off" maxlength="60" required></label>
+    <label>User name <small>(3 to 20 letters or numbers)</small><input name="username" autocomplete="off" autocapitalize="none" pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters or numbers, without spaces" required></label>
+    <label>Password <small>(at least 6 characters)</small><input name="password" type="password" autocomplete="new-password" minlength="6" maxlength="100" required></label>
+    <p class="hint"><b>Invent a new password.</b> Never use one from your email, bank or another website.${DEMO ? " In this demo, the account stays in this browser." : ""}</p>
+    <button class="wide">Create account</button><p class="hint" style="margin:16px 0 0">You have an account? <a href="#login">Log in</a></p></form>`,
   store: () => `<div class="top"><h1>Welcome, ${safe(customer.name)}</h1><input id="search" type="search" placeholder="Search, for example: pen" aria-label="Search products"></div><div class="items" id="items"></div>`,
   cart: () => !count() ? `<div class="box small"><h1>Your cart is empty</h1><a class="button" href="#store">Go to the store</a></div>` : `${path(0)}<div class="two"><section class="box"><h1>Your cart</h1>
     ${lines().map(p => `<div class="row"><span><b>${safe(p.name)}</b><br><span class="hint">${rupees(p.price)} each</span></span><span class="step"><button class="light" data-less="${p.id}" aria-label="One ${safe(p.name)} less">−</button><b>${cart[p.id]}</b><button class="light" data-more="${p.id}" aria-label="One ${safe(p.name)} more">+</button></span></div>`).join("")}
@@ -118,12 +144,18 @@ const pages = {
     return `${path(1)}<div class="two"><form class="box" id="address"><h1>Where should we deliver?</h1>${message}<p class="hint">You can invent an address. <button type="button" class="plain" id="fill">Fill in a practice address</button></p>
     ${box("name", "Full name", 'maxlength="80"')}${box("phone", "Phone <small>(10 digits)</small>", 'inputmode="numeric" pattern="[0-9]{10}" title="10 digits"')}${box("street", "House and street", 'maxlength="120"')}
     <div class="pair">${box("city", "City", 'maxlength="60"')}${box("pin", "PIN code <small>(6 digits)</small>", 'inputmode="numeric" pattern="[0-9]{6}" title="6 digits"')}</div><button class="go wide">Continue to payment</button></form>${summary()}</div>`; },
-  payment: () => `${path(2)}<div class="two"><form class="box" id="payment"><h1>Payment</h1>${message}
-    <div class="card"><span class="hint" style="color:#d5eef2">Practice card. It is not real</span><b>4111 1111 1111 1111</b><span>Expiry 12/30</span><span>CVV 123</span></div>
-    <p class="hint">Only this card works here. <button type="button" class="plain" id="fill">Fill in the practice card</button></p>
-    <label>Card number<input name="number" inputmode="numeric" autocomplete="off" maxlength="19" required></label>
-    <div class="pair"><label>Expiry<input name="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5" required></label><label>CVV<input name="cvv" inputmode="numeric" autocomplete="off" maxlength="3" required></label></div>
-    <button class="go wide">Pay ${rupees(goods() + delivery)}</button></form>${summary(`<p class="hint" style="margin:12px 0 0">Deliver to ${safe(address.name)}, ${safe(address.street)}, ${safe(address.city)} ${safe(address.pin)}. <a href="#address">Change</a></p>`)}</div>`,
+  payment: () => `${path(2)}<div class="two"><form class="box pay" id="payment"><p class="by">PracticePay</p><h1>How do you want to pay?</h1>${message}
+    <div class="ways"><button type="button" data-method="card" aria-pressed="${method === "card"}">Card</button><button type="button" data-method="upi" aria-pressed="${method === "upi"}">UPI</button></div>
+    <p class="hint">PracticePay is a pretend payment company. Only practice values work: <button type="button" class="plain" id="fill">Fill in one that works</button> or <button type="button" class="plain" id="fill-bad">one that the bank refuses</button></p>
+    ${method === "card" ? `<label>Card number<input name="number" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="4111 1111 1111 1111" required></label>
+    <div class="pair"><label>Expiry<input name="expiry" placeholder="MM/YY" autocomplete="off" maxlength="5" required></label><label>CVV<input name="cvv" inputmode="numeric" autocomplete="off" maxlength="3" required></label></div>`
+    : `<label>UPI ID<input name="upi" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="success@practice" required></label>`}
+    <button class="go wide">Pay ${rupees(goods() + delivery)}</button></form>${summary(deliverTo())}</div>`,
+  bank: () => `${path(3)}<div class="two"><form class="box pay" id="bank"><p class="by">Practice Bank</p><h1>Do you approve ${rupees(payment.amount)}?</h1>${message}
+    <div class="row"><span>To</span><b>QuickCart</b></div><div class="row"><span>From</span><b>${safe(payment.paid_with)}</b></div>
+    <p class="code">A real bank sends a code to your phone. Your practice code is <b>${BANK_CODE}</b></p>
+    <label>Code<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
+    <button class="go wide">Approve ${rupees(payment.amount)}</button><button type="button" class="light wide" id="cancel" style="margin-top:10px">Cancel the payment</button></form>${summary(deliverTo())}</div>`,
   done: () => `<div class="box done"><div class="tick" aria-hidden="true">✓</div><h1>Payment accepted. Order placed!</h1><p>Thank you, ${safe(customer.name)}. Your order number is <b>QC-${lastOrder.number}</b>.</p>
     <div class="when">Expected delivery<b>${day(lastOrder.delivery_on)}</b></div><a class="button" href="#orders">See my orders</a> <a class="button light" href="#store">Back to the store</a></div>`,
   orders: list => `<h1>My orders</h1>${list.map(o => `<article class="box order"><div class="head"><span><b>QC-${o.number}</b><br><span class="hint">Placed on ${day(o.placed_on)}</span></span><span class="tag" style="align-self:center">Order placed</span></div>
@@ -145,14 +177,16 @@ function showItems() {
 async function show() {
   let page = location.hash.slice(1) || "store";
   if (!pages[page]) page = "store";
-  if (!customer) { if (page !== "login") afterLogin = page; page = "login"; } else if (page === "login") page = "store";
-  if (["address", "payment"].includes(page) && !count()) page = "cart";
-  if (page === "payment" && !address) page = "address";
+  if (!customer) { if (!["login", "signup"].includes(page)) { afterLogin = page; page = "login"; } } else if (["login", "signup"].includes(page)) page = "store";
+  if (["address", "payment", "bank"].includes(page) && !count()) page = "cart";
+  if (["payment", "bank"].includes(page) && !address) page = "address";
+  if (page === "bank" && (!payment || payment.amount !== goods() + delivery)) page = "payment";      // the cart changed: pay again
   if (page === "done" && !lastOrder) page = "orders";
   try {
     const list = page === "orders" ? (await call("orders")).orders : null;
     $("main").innerHTML = pages[page](list);
   } catch (problem) { $("main").innerHTML = `<div class="box small"><p class="message">${safe(problem.message)}</p><button id="again">Try again</button></div>`; }
+  if (notice && $("message")) { $("message").textContent = notice; notice = ""; }
   menu(page); if (page === "store") showItems(); window.scrollTo(0, 0);
 }
 const go = page => { if (location.hash === "#" + page) show(); else location.hash = page; };
@@ -166,9 +200,11 @@ document.addEventListener("click", async event => {
     const key = b.dataset.more ? "more" : "less", id = b.dataset[key]; (document.querySelector(`[data-${key}="${id}"]`) || document.querySelector(`[data-more="${id}"]`) || $("main")).focus();
   }
   if (b.id === "again") start();
-  if (b.id === "logout") { try { await call("logout", {}); } catch {} customer = address = lastOrder = null; go("login"); }
-  if (b.id === "fill") {
-    const values = $("payment") ? { number: "4111 1111 1111 1111", expiry: CARD.expiry, cvv: CARD.cvv } : { name: "Shreya", phone: "9000000000", street: "12 Practice Road", city: "Bengaluru", pin: "560001" };
+  if (b.id === "logout") { try { await call("logout", {}); } catch {} customer = address = lastOrder = payment = null; afterLogin = "store"; go("login"); }
+  if (b.dataset.method) { method = b.dataset.method; show(); }
+  if (b.id === "cancel") { payment = null; notice = "You cancelled the payment. Nothing was paid."; go("payment"); }
+  if (b.id === "fill" || b.id === "fill-bad") {
+    const values = $("payment") ? PRACTICE[method][b.id === "fill" ? "good" : "bad"] : { name: customer.name, phone: "9000000000", street: "12 Practice Road", city: "Bengaluru", pin: "560001" };
     for (const [name, value] of Object.entries(values)) b.form.elements[name].value = value;
   }
 });
@@ -178,13 +214,15 @@ document.addEventListener("submit", async event => {
   const form = event.target, button = form.querySelector("button:not([type=button])"), data = Object.fromEntries(new FormData(form));
   button.disabled = true; $("message").textContent = "";
   try {
-    if (form.id === "login") { customer = (await call("login", data)).customer; go(afterLogin); afterLogin = "store"; }
+    if (form.id === "login" || form.id === "signup") { customer = (await call(form.id, data)).customer; const next = afterLogin; afterLogin = "store"; go(next); }
     if (form.id === "address") { address = data; go("payment"); }
     if (form.id === "payment") {
-      const card = { number: data.number.replace(/\s/g, ""), expiry: data.expiry.trim(), cvv: data.cvv.trim() };
-      // Any other card number never leaves this browser
-      if (card.number !== CARD.number || card.expiry !== CARD.expiry || card.cvv !== CARD.cvv) throw new Error("Payment refused. This shop accepts only the practice card.");
-      lastOrder = (await call("orders", { cart, address, card })).order; cart = {}; store.set("cart", cart); go("done");
+      // Anything else never leaves this browser
+      if (!Object.values(PRACTICE[method]).some(values => same(values, data))) throw new Error("Not accepted. PracticePay knows only the practice values. Never type a real card or UPI ID.");
+      payment = (await call("payments", { cart, method, details: plain(data) })).payment; go("bank");
+    }
+    if (form.id === "bank") {
+      lastOrder = (await call("orders", { cart, address, payment: payment.token, code: data.code.trim() })).order; cart = {}; payment = null; store.set("cart", cart); go("done");
     }
   } catch (problem) { button.disabled = false; $("message").textContent = problem.message; $("message").scrollIntoView({ block: "center" }); }
 });
