@@ -5,3 +5,8 @@ module-04-leaked-password/work/
 .env
 quickcart-shop/quickcart.db
 quickcart-shop/.venv/
+.venv/
+module-01-price-change/ravi-laptop/
+module-01-price-change/server/
+module-05-pack-the-shop/shop/
+module-05-pack-the-shop/version-3/

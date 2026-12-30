@@ -26,7 +26,9 @@ Press `Ctrl+C` to close the shop. To begin again without orders and new accounts
 | `shop.html` | The page that the customer sees |
 | `shop.py` | The server. It checks the login and the address, and it counts the total |
 | `gateway.py` | PracticePay, a pretend payment company with card, UPI and a bank code |
-| `products.py`, `prices.py` | What the shop sells, and for how much |
+| `product_page.py`, `cart.py`, `invoice.py` | What the shop sells, the total of a cart, and the lines of the bill |
+| `prices.py` | All prices, in one place |
+| `settings.py` | What can be different on each computer: port, database file and database password |
 | `database.py` | Saves customers and orders in `quickcart.db` |
 | `logs.py` | Writes down what the shop does, and what goes wrong |
 | `test-order.py` | Places one test order from the terminal |

@@ -4,31 +4,46 @@
 
 > **First time?** [Set your idle timeout to 15 minutes and your retention period to 7 days](https://github.com/settings/codespaces), before you click the button. [Why?](../README.md#set-this-once-before-your-first-lab)
 
-**Time:** 10 minutes. **Goal:** see why "it works on my laptop" is not enough.
+**Time:** 15 minutes. **Goal:** see why "it works on my laptop" is not enough.
+
+## Before the story: get ready
+
+```bash
+cd module-01-price-change
+./start.sh
+```
+
+It makes two folders. `ravi-laptop` is Ravi's computer. `server` is the computer that runs the real shop. It is the same shop as the demo in Module 0, but now with a real server program behind it.
 
 ## The ticket
 
 > "The shop is down! It worked on Ravi's laptop."
 
-There are two folders. `ravi-laptop` is Ravi's machine. `server` is the real shop.
-
 ## Step 1. Open the shop on Ravi's laptop
 
 ```bash
-cd module-01-price-change/ravi-laptop
-python3 open_shop.py
+cd ravi-laptop
+python3 shop.py
 ```
 
-Open port 8000: in a codespace, use the **Ports** tab; on your laptop, go to <http://localhost:8000>. You should see **Notebook: ₹65**. Press `Ctrl+C` to close the shop.
+```text
+QuickCart listens on 0.0.0.0:8000
+Visit it in your browser:  http://localhost:8000
+Log in as shreya, with the password test. Press Ctrl+C to close the shop.
+```
+
+Open the address (`Ctrl` + click), and log in as **shreya** with the password **test**. The notebook costs **₹65**. In Module 0, it was ₹60. Ravi's change works.
+
+Go back to the terminal and press `Ctrl+C` to close the shop.
 
 ## Step 2. Open the shop on the server
 
 ```bash
 cd ../server
-python3 open_shop.py
+python3 shop.py
 ```
 
-It fails. Read the **last line** of the error.
+It fails. Read the **last line** of the error. Then reload the page in your browser: the shop does not open. This is what the customers see.
 
 ## Step 3. Find the cause
 
@@ -41,7 +56,7 @@ ls ravi-laptop server
 
 Which file is missing? Why do the other files need it?
 
-(You may also see a folder called `__pycache__`. Python makes it by itself. Ignore it.)
+(You may also see `__pycache__` and `quickcart.db`. The shop makes them by itself. Ignore them.)
 
 <details>
 <summary>Show the answer</summary>
@@ -78,10 +93,27 @@ Now check your fix:
 You should see:
 
 ```text
-PASS  The shop works and the notebook costs ₹65.
+PASS  The shop works, and the notebook costs ₹65 on the page, in the cart and on the invoice.
 ```
 
-To see the shop working on the server, run `cd server`, then `python3 open_shop.py`, and open port 8000 again. Press `Ctrl+C` to close it, then run `cd ..` to go back.
+## Step 5. Look as a customer
+
+A check by a program is good. Now look yourself, as Shreya:
+
+```bash
+cd server
+python3 shop.py
+```
+
+Reload the page, and log in as **shreya** again. Buy one notebook: add it to the cart, fill in the practice address, pay with **one that works**, and approve with `123456`. Then open **My orders**.
+
+| Where | File | You should see |
+| --- | --- | --- |
+| Store | `product_page.py` | Notebook ₹65 |
+| Cart | `cart.py` | Total ₹85, with ₹20 for delivery |
+| My orders, invoice | `invoice.py` | Notebook × 1, ₹65 |
+
+Three files show the price, and all three read it from `prices.py`. Press `Ctrl+C` to close the shop, then run `cd ..` to go back.
 
 **If you see an error**
 
@@ -89,9 +121,10 @@ To see the shop working on the server, run `cd server`, then `python3 open_shop.
 | --- | --- |
 | `No such file or directory` | You are in the wrong folder. Run `pwd`. It should end with `module-01-price-change` |
 | `FAIL` again | Run `ls server` and check that `prices.py` is there |
+| `No module named 'flask'` | Run `./start.sh` again, and type the line that it shows at the end |
 | `Address already in use` | The shop is still open in another terminal. Press `Ctrl+C` there |
 
-## Step 5. Ask AI
+## Step 6. Ask AI
 
 Ask any AI assistant twice:
 
@@ -109,10 +142,8 @@ The second prompt should get a better answer, because it includes the exact erro
 
 ## Do the lab again
 
-This removes the file, so the shop breaks again:
-
 ```bash
-rm server/prices.py
+./start.sh
 ```
 
 ## What you learned

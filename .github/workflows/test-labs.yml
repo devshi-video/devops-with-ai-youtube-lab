@@ -2,7 +2,7 @@ name: test-labs
 # Follows the steps of each lab on a clean machine, to make sure that the labs still work.
 on:
   push:
-    paths: ["module-*/**", "quickcart-shop/**", "docker/**", ".github/**"]
+    paths: ["module-*/**", "tools/**", "quickcart-shop/**", "docker/**", ".github/**"]
   schedule:
     - cron: "20 3 * * 1"
   workflow_dispatch:

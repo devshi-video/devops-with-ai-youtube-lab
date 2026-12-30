@@ -21,14 +21,19 @@ Every `FAIL` line tells you what to do. In a new codespace, you should see at le
 
 ```bash
 docker run --rm hello-world
-docker run --rm -d --name first-web -p 8080:80 nginx
+docker run --rm -d --name shop -p 8080:8000 ghcr.io/devshi-video/quickcart
 ```
 
-Open port 8080 (**Ports** tab in a codespace). You should see **Welcome to nginx!** Then stop it:
+The second line opens **the whole QuickCart shop**, and you installed neither Python nor any library for it. Sunita packed it into a box for the team.
+
+Open <http://localhost:8080>. In a codespace, use the **Ports** tab and port 8080. Log in as **shreya** with the password **test**, and buy something. Then look at what the shop wrote, and stop it:
 
 ```bash
-docker stop first-web
+docker logs shop
+docker stop shop
 ```
+
+How such a box is made, you learn in Module 5.
 
 ## Step 3. Install Ollama, after reading the script
 

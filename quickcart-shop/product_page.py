@@ -1,4 +1,4 @@
-"""What the shop sells. The prices come from prices.py."""
+"""The product page: what the shop sells. The prices come from prices.py."""
 import prices
 
 PRODUCTS = [

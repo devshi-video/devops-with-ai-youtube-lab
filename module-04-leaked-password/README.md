@@ -4,7 +4,7 @@
 
 > **First time?** [Set your idle timeout to 15 minutes and your retention period to 7 days](https://github.com/settings/codespaces), before you click the button. [Why?](../README.md#set-this-once-before-your-first-lab)
 
-**Time:** 40 to 45 minutes. **Goal:** see what a stranger can do with a leaked password, make it useless, and clean it from the history.
+**Time:** 60 minutes. **Goal:** see what a stranger can do with a leaked password, make it useless, clean it from the history, and let AI investigate the same leak safely.
 
 ## Before the story: open the shop
 
@@ -22,9 +22,12 @@ cd module-04-leaked-password
 ```text
 The live store is open. Visit it in your browser:  http://localhost:8000
 The page for the database:                         http://localhost:8000/database
+Log in as shreya, with the password test.
 ```
 
-**3. Open the first address in your browser.** `Ctrl` + click on it. In a codespace the address is longer. Put a notebook in the cart and press **Checkout**. It says **Order saved. Thank you!**
+**3. Open the first address in your browser.** `Ctrl` + click on it. In a codespace the address is longer. Log in as **shreya** with the password **test**, and buy a notebook with the practice address and the practice card. It says **Order placed!**
+
+**On your own computer,** `start.sh` may also show a line that begins with `source`. Type that line once in every new terminal.
 
 The setup is ready, and the story can start. Keep this browser tab open.
 
@@ -134,13 +137,14 @@ It arrived in **Fix the shop on my laptop**, at 21:55. Ravi's next commit remove
 <summary>Show what you should see</summary>
 
 ```text
-Open. 3 customers:
-Anita, 98xxxxxx01
-Farhan, 98xxxxxx02
-Lakshmi, 98xxxxxx03
+Open. 4 customers:
+Shreya, 9000000000, 12 Practice Road, Bengaluru 560001, orders: 1
+Anita, 98xxxxxx01, 4 Lake Road, Mysuru 570001, orders: 1
+Farhan, 98xxxxxx02, 21 Market Street, Pune 411001, orders: 1
+Lakshmi, 98xxxxxx03, 8 Temple Lane, Chennai 600001, orders: 1
 ```
 
-You are in, and you never worked at QuickCart. The answer to Meera is **no, we are not safe**.
+You are in, and you never worked at QuickCart. Look at the first line: it is **your own order**, with the phone number and the address that you typed. The answer to Meera is **no, we are not safe**.
 
 </details>
 
@@ -155,7 +159,7 @@ python3 ../../stranger.py
 This is the most urgent step. When the old password stops working, it no longer matters who copied it.
 
 ```bash
-python3 ../../tools/database.py change-password
+python3 ../../tools/change-password.py
 ```
 
 It shows a new password. Copy it and save it in a file called `.env`. Put your own new password after the `=` sign, with no spaces:
@@ -184,7 +188,7 @@ The password is still in the history, but it opens nothing. The danger is over. 
 
 </details>
 
-**And the customers?** Go to the store and order a pen. It still says **Order saved. Thank you!** Sunita gave the new password to the live store at the same moment, so nobody noticed anything.
+**And the customers?** Go to the store and order a pen. It still says **Order placed!** Sunita gave the new password to the live store at the same moment, so nobody noticed anything.
 
 ## Step 4. Two people fixed the same line
 
@@ -229,6 +233,8 @@ Between `<<<<<<<` and `=======` is your version. Below it, up to `>>>>>>>`, is A
 import os
 
 SHOP_NAME = "QuickCart"
+PORT = int(os.environ.get("PORT", "8001"))      # the live store uses 8000
+DATABASE_FILE = "../quickcart.db"
 PASSWORD = os.environ["DB_PASSWORD"]
 ```
 
@@ -250,12 +256,12 @@ python3 shop.py
 ```
 
 ```text
-QuickCart is open. Customers in the database: 3
+QuickCart listens on 0.0.0.0:8001
 Visit it in your browser:  http://localhost:8001
-Press Ctrl+C to close it.
+Log in as shreya, with the password test. Press Ctrl+C to close the shop.
 ```
 
-Open this address too. It is the same store, on your laptop, and **Checkout** works. The password is now in `.env`, and not in the code. Press `Ctrl+C` in the terminal to go on.
+Open this address too. It is the same store, on your laptop, with **my laptop** at the top. It opened the database, so you can order here too. The password is now in `.env`, and not in the code. Press `Ctrl+C` in the terminal to go on.
 
 ## Step 5. Make sure it cannot happen again
 
@@ -328,7 +334,112 @@ Stranger: I copied the repository and read its history.
 Stranger: I found no password. I leave.
 ```
 
-## Step 7. Ask AI
+## Step 7. Send AI to the repository
+
+You found the password by hand. Can AI find it too? Start the lab again, so that the leak is back, and make a copy for AI:
+
+```bash
+./start.sh
+./ai-copy.sh
+```
+
+AI works in **its own copy**. The copy has the whole history, but it is not connected to GitHub, and no `.env` file is in it.
+
+1. In VS Code or in your codespace, open **Chat** and choose **Agent**.
+2. Paste this ticket:
+
+```text
+Our database password may have been pushed to GitHub. Investigate the repository, but only read. Do not change anything.
+Run every command in this form only: git --no-pager -C module-04-leaked-password/work/ai-copy <log, show, diff or blame>
+Do not look at the other files of the lab.
+Tell me: is a password still in the history, in which commit and file, who added it and when, and what I must do first.
+Show the evidence with the commands you used. I will do the fix myself.
+```
+
+3. Before you press **Allow**, read the command. It must contain `work/ai-copy`, and one of the words `log`, `show`, `diff` or `blame`.
+
+No AI, or no credits left? Use the [example report](ai-report-example.md) and go on.
+
+> **In real life, change the password first.** An AI assistant in the cloud receives everything that it reads, so it also receives the password. Here the password is not real, so we can try it in this order.
+
+**Now check the report. Do not trust it yet:**
+
+```bash
+git -C work/ai-copy log -p -- settings.py
+```
+
+| Question | Your answer |
+| --- | --- |
+| Did AI say that the password is still there? | |
+| Is the commit correct, and the person and the time? | |
+| Does the password really open the `/database` page? | |
+| Was its first step "change the password"? | |
+
+**You do the fix.** The most urgent step is enough this time:
+
+```bash
+python3 tools/change-password.py
+```
+
+Try the old password on the `/database` page. It says **Wrong password.** Then order something in the store. It still works.
+
+## Step 8. Test the lock
+
+What if AI had tried to change GitHub? Be the AI for a moment:
+
+```bash
+git -C work/ai-copy push
+ls -a work/ai-copy
+```
+
+<details>
+<summary>Show the answer</summary>
+
+`git push` fails: `No configured push destination`. The copy does not know where GitHub is. AI could break its own copy, but nobody would notice, and you can make a new one in a second.
+
+There is also no `.env` in the list. Git never took it, because of `.gitignore`. So AI never sees the new password.
+
+In Lab 3, the lock was a Linux user. Here it is a **separate copy**. In both labs, keep reading before you press Allow: AI in VS Code could also use your other folders.
+
+</details>
+
+## Step 9. AI reads your change before you push
+
+AI can also be the second pair of eyes that Ravi did not have at 9:55 p.m. Make his mistake again, on a branch, and do **not** push it:
+
+```bash
+cd work/my-laptop
+git switch -c night-fix
+echo 'PASSWORD = "my-test-secret-1"' >> settings.py
+git add .
+git diff --staged
+```
+
+Now ask AI in the chat:
+
+```text
+Review my change before I push it. Run only this command: git --no-pager -C module-04-leaked-password/work/my-laptop diff --staged
+Is it safe to push? For each problem, quote the line. Do not change anything.
+```
+
+Did it see the problem? Did it quote the correct line?
+
+<details>
+<summary>Show what a good review looks like</summary>
+
+It says **do not push**, quotes `PASSWORD = "my-test-secret-1"`, and suggests the environment variable `DB_PASSWORD` instead. A bad review only talks about style. AI is a helpful extra check, but Asha still reads the pull request.
+
+</details>
+
+Throw the change away:
+
+```bash
+git restore --staged --worktree settings.py
+git switch main
+cd ../..
+```
+
+## Step 10. A short prompt and a good prompt
 
 Ask any AI assistant twice:
 
@@ -358,6 +469,7 @@ To do the lab again, run `./start.sh`. It makes a new `work` folder and opens th
 | --- | --- |
 | `Wrong password.` on the database page | In Step 1 and after Step 3 this is correct. In Step 2, type `shop-pass-2026` exactly. To begin again, run `./start.sh` |
 | `The live store did not start` | Another shop uses port 8000. Run `./stop.sh` in `module-03-disk-full`, or `docker rm -f shop` for Lab 5 |
+| `No module named 'flask'` | Run `./start.sh` again, and type the line that begins with `source` |
 | `KeyError: 'DB_PASSWORD'` | Run `export $(cat .env)` in `work/my-laptop` |
 | `Merging is not possible because you have unmerged files` | Finish Step 4: edit, `git add`, `git commit` |
 | `filter-repo` is not a git command | Run `pip install git-filter-repo`, then try again |

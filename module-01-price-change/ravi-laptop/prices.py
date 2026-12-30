@@ -1,1 +1,0 @@
-NOTEBOOK = 65

@@ -37,7 +37,7 @@ label{display:block;font-weight:600;margin-bottom:14px}label small,.hint{font-we
 <div class="note"><b>Practice shop.</b> Nothing is sold here. Never type a real card, password or address.</div>
 <header><div id="menu"></div></header>
 <main id="main" tabindex="-1"></main>
-<footer>QuickCart is an invented shop for the course DevOps with AI.<span id="where"></span></footer>
+<footer>QuickCart is an invented shop for the course DevOps with AI.<!--ABOUT--><span id="where"></span></footer>
 <script>
 const DEMO = null;      // The website replaces this line with its own product list. Then the shop works without a server.
 
@@ -159,7 +159,7 @@ const pages = {
   done: () => `<div class="box done"><div class="tick" aria-hidden="true">✓</div><h1>Payment accepted. Order placed!</h1><p>Thank you, ${safe(customer.name)}. Your order number is <b>QC-${lastOrder.number}</b>.</p>
     <div class="when">Expected delivery<b>${day(lastOrder.delivery_on)}</b></div><a class="button" href="#orders">See my orders</a> <a class="button light" href="#store">Back to the store</a></div>`,
   orders: list => `<h1>My orders</h1>${list.map(o => `<article class="box order"><div class="head"><span><b>QC-${o.number}</b><br><span class="hint">Placed on ${day(o.placed_on)}</span></span><span class="tag" style="align-self:center">Order placed</span></div>
-    ${o.items.map(i => `<div class="row"><span>${safe((find(i.id) || { name: i.id }).name)} × ${i.quantity}</span><span>${rupees(i.price * i.quantity)}</span></div>`).join("")}
+    <h2 style="margin:0">Invoice</h2>${o.items.map(i => `<div class="row"><span>${safe((find(i.id) || { name: i.id }).name)} × ${i.quantity}</span><span>${rupees(i.price * i.quantity)}</span></div>`).join("")}
     <div class="row sum"><span>Total, with delivery</span><span>${rupees(o.total)}</span></div><p style="margin:10px 0 4px"><b>Expected delivery: ${day(o.delivery_on)}</b></p>
     <p class="hint" style="margin:0">To ${safe(o.address.name)}, ${safe(o.address.street)}, ${safe(o.address.city)} ${safe(o.address.pin)}. ${safe(o.paid_with)}.</p></article>`).join("") || `<div class="box"><p>You have no orders yet.</p><a class="button" href="#store">Go to the store</a></div>`}`,
 };

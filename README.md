@@ -46,10 +46,10 @@ Both work, and the lab steps are the same. Codespaces is the easy way, because e
 
 | Lab | You need on your own computer |
 | --- | --- |
-| **1** | Python |
+| **1** | Python 3. On Ubuntu also `sudo apt install -y python3-venv` |
 | **2** | Nothing yet. This module installs Git, Python, Docker and a free AI model |
 | **3** | Docker. The practice server runs inside it, so your own disk stays safe |
-| **4** | Git, Python and `git-filter-repo` |
+| **4** | Git and Python. The lab gets the rest by itself |
 | **5** | Docker |
 
 Finish Module 2 first, then get the labs:

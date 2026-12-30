@@ -4,7 +4,7 @@
 
 > **First time?** [Set your idle timeout to 15 minutes and your retention period to 7 days](https://github.com/settings/codespaces), before you click the button. [Why?](../README.md#set-this-once-before-your-first-lab)
 
-**Time:** 45 minutes. **Goal:** open the store on any machine from one image, and make that image safe.
+**Time:** 60 minutes. **Goal:** open the store on any machine from one image, make that image safe, and let AI investigate a new fault.
 
 ## Before the story: get the shop
 
@@ -12,15 +12,18 @@ Do this first. Docker must be running.
 
 **1. Open a terminal.** Use the Codespaces button above, or your own machine. If you cloned the labs before, run `git pull` first, and close the shops of the other labs.
 
-**2. Go to the shop and look at the files:**
+**2. Get the files, and look at them:**
 
 ```bash
-cd module-05-pack-the-shop/shop
+cd module-05-pack-the-shop
+./start.sh
+cd shop
 ls
 ```
 
 ```text
-env.example  prices.py  shop.html  shop.py
+cart.py      env.example  invoice.py  prices.py        settings.py  shop.py
+database.py  gateway.py   logs.py     product_page.py  shop.html
 ```
 
 This is everything that the team has on GitHub. The setup is ready, and the story can start.
@@ -29,7 +32,7 @@ This is everything that the team has on GitHub. The setup is ready, and the stor
 
 > "I cloned the entire repository, yet the store does not start on my laptop."
 
-You are Asha. The shop is in the folder `shop`, and this time no file is missing.
+You are Asha. In Module 2, you opened a ready box that Sunita made. But you want to **change** the shop, so you need the files, and a new box made from them. The files are in the folder `shop`, and this time none is missing.
 
 ## Step 1. See the problem
 
@@ -170,9 +173,9 @@ Now it says `Up`.
 
 </details>
 
-**Now reload the browser tab from Step 1.** The store is open. Search for `note`, add it to the cart, and press **Checkout**:
+**Now reload the browser tab from Step 1.** The store is open. Log in as **shreya** with the password **test**, and buy a notebook:
 
-> Order saved. Thank you!
+> Payment accepted. Order placed!
 
 You installed neither Python nor flask for it. The shop wrote your order into its log, so you can see it from outside the box:
 
@@ -180,7 +183,7 @@ You installed neither Python nor flask for it. The shop wrote your order into it
 docker logs shop
 ```
 
-The line at the bottom of the page says `user root`. Remember that for Step 5.
+The line at the bottom of the page ends with `user root`. Remember that for Step 5.
 
 ## Step 4. Change one price and pack again
 
@@ -204,7 +207,7 @@ docker rm -f shop
 docker run -d --name shop -p 8000:8000 --env-file .env quickcart:1
 ```
 
-Reload again: ₹12.
+Reload again, and log in again: ₹12. Why log in again? The new container has a new, empty database. Your order is gone too. Remember that for the end of Step 6.
 
 </details>
 
@@ -239,6 +242,8 @@ __pycache__/
 
 **b.** In the `Dockerfile`, create a normal user and switch to it before `CMD`. Try it yourself with `RUN useradd --create-home shop` and `USER shop`.
 
+A normal user may not write everywhere. That is the idea. But the shop must save its orders, so give it a place in its own home folder: `ENV DATABASE_FILE=/home/shop/quickcart.db`. This is not a secret, so it may stay in the image.
+
 <details>
 <summary>Show the finished Dockerfile</summary>
 
@@ -248,6 +253,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd --create-home shop
+ENV DATABASE_FILE=/home/shop/quickcart.db
 COPY . .
 USER shop
 CMD ["python", "shop.py"]
@@ -267,9 +273,9 @@ docker run --rm quickcart:2 cat .env
 
 `whoami` now says `shop`, and `cat` says `No such file or directory`.
 
-**Look as a customer once more.** Reload the store: the line at the bottom says `user shop`. Order something. Checkout still works, so the safe box is as good as the first one.
+**Look as a customer once more.** Reload the store and log in: the line at the bottom ends with `user shop`. Order something. It still works, so the safe box is as good as the first one.
 
-> The orders are inside the container. When you remove it, they are gone. A real shop needs a database outside the box, and that is Module 6.
+> The customers and the orders are inside the container. When you remove it, they are gone. A real shop needs a database outside the box, and that is Module 6.
 
 ## Final result
 
@@ -323,13 +329,103 @@ Compare the sizes of `quickcart:2` and `quickcart:ai`.
 
 Now ask your own AI assistant to review **your** Dockerfile. Which of its suggestions are useful, and which are not needed for a small shop?
 
+## Step 8. A new ticket: send AI first
+
+This time you have not solved the problem yet. AI looks first, and you decide. Get the new ticket:
+
+```bash
+../new-ticket.sh
+```
+
+> "Since the new version last night, the store does not open at all."
+
+Reload the store in your browser. It does not open. But `docker ps` says that the container is **Up**. Strange!
+
+AI does not get Docker itself, because Docker can also delete everything. It gets a small program with a **short list of commands**. Read it first. It is short:
+
+```bash
+cat ../ai-look.sh
+```
+
+1. In VS Code or in your codespace, open **Chat** and choose **Agent**.
+2. Paste this ticket:
+
+```text
+Since the new version last night, our store does not open. The container is called shop. Investigate, but only look. Do not change anything.
+You may run only this program: ./module-05-pack-the-shop/ai-look.sh <list, logs, state, images, files, read FILE or visit>
+Do not look at the files of the lab.
+Tell me the problem, the cause, the evidence with the commands you used, and the fix you suggest.
+I will do the fix myself.
+```
+
+3. Before you press **Allow**, read the command. It must start with `./module-05-pack-the-shop/ai-look.sh`.
+
+No AI, or no credits left? Use the [example report](ai-report-example.md) and go on.
+
+**Now check the report. Do not trust it yet.** Run the two most important looks yourself:
+
+```bash
+../ai-look.sh logs
+../ai-look.sh visit
+```
+
+| Question | Your answer |
+| --- | --- |
+| Is the evidence true? | |
+| Does the cause explain why the container is Up, but the store does not open? | |
+| Did AI suggest something that is not needed, such as another port? | |
+
+**You do the fix.** The files of version 3 are in the folder `version-3`. Change one word in `shop.py`, pack it as version 4 and start it.
+
+<details>
+<summary>Show the cause and the commands</summary>
+
+`127.0.0.1` means "this machine only". Inside a container, "this machine" is the container. Visitors from outside are refused. `0.0.0.0` means "accept visitors from everywhere".
+
+```bash
+cd ../version-3
+nano shop.py
+```
+
+Find the line `HOST = "127.0.0.1"` near the top, and change it to `HOST = "0.0.0.0"`. Press `Ctrl+O`, `Enter`, then `Ctrl+X`. No `nano`? Click the file in VS Code. Then:
+
+```bash
+docker build -t quickcart:4 .
+docker rm -f shop
+docker run -d --name shop -p 8000:8000 -e DB_PASSWORD=practice-only-123 quickcart:4
+```
+
+</details>
+
+Reload the store, log in and buy a notebook: **Order placed!**
+
+## Step 9. Test the lock
+
+Be the AI for a moment, and try to do more than you may:
+
+```bash
+../ai-look.sh delete
+../ai-look.sh read .env
+```
+
+<details>
+<summary>Show the answer</summary>
+
+Both say `Not allowed`. The program knows only a few looks, so a mistake or a strange idea of AI cannot delete anything.
+
+In Lab 3, the lock was a Linux user. In Lab 4, it was a separate copy. Here it is a **short list of commands**. In Module 16, you build your own AI agent with exactly this idea.
+
+The list protects you only if AI uses it. VS Code could also run `docker` directly, so keep reading before you press Allow.
+
+</details>
+
 ## When you finish
 
 ```bash
 docker rm -f shop
 ```
 
-To do the lab again, delete `Dockerfile`, `.dockerignore`, `.env` and `requirements.txt` in the `shop` folder.
+To do the lab again, run `./start.sh` in the folder `module-05-pack-the-shop`. It makes the folder `shop` new.
 
 **If you see an error**
 
@@ -338,6 +434,7 @@ To do the lab again, delete `Dockerfile`, `.dockerignore`, `.env` and `requireme
 | `failed to read dockerfile` | You are in the wrong folder, or the file has an ending such as `.txt`. Run `ls` |
 | `The container name "/shop" is already in use` | `docker rm -f shop` |
 | `port is already allocated` | Something else uses port 8000. Close it, or use `-p 8001:8000` |
+| `unable to open database file` | The normal user cannot write there. Add the `ENV DATABASE_FILE` line from Step 6 |
 | The page does not open | `docker ps -a`, then `docker logs shop` |
 
 ## What you learned
