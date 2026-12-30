@@ -7,6 +7,7 @@
 # Default-Stop:      0 1 6
 # Short-Description: The QuickCart shop
 ### END INIT INFO
+export QUICKCART_HOME=/srv/quickcart
 PID=/run/quickcart.pid
 start() { start-stop-daemon --start --quiet --background --make-pidfile --pidfile $PID --chuid quickcart --exec /usr/local/bin/python3 -- /opt/quickcart/shop.py; }
 stop() { start-stop-daemon --stop --quiet --oknodo --retry 5 --remove-pidfile --pidfile $PID; }

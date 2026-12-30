@@ -1,5 +1,6 @@
 """The QuickCart shop. Start it with ./start.sh, and close it with Ctrl+C."""
 import re
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from flask import Flask, jsonify, request
 
 import database
 import prices
+from logs import DEBUG, log
 from products import PRODUCTS
 
 app = Flask(__name__)
@@ -41,12 +43,11 @@ def login():
     token = database.log_in(str(data.get("username", "")).strip().lower(), str(data.get("password", "")))
     if not token: return error("The user name or the password is wrong.", 401)
     answer = jsonify(customer=database.who_is(token))
-    answer.set_cookie("login", token, httponly=True, samesite="Lax", max_age=7 * 24 * 3600)
+    answer.set_cookie("login", token, httponly=True, samesite="Lax", max_age=database.LOGIN_SECONDS)
     return answer
 
 @app.post("/api/logout")
 def logout():
-    database.log_out(request.cookies.get("login", ""))
     answer = jsonify(done=True)
     answer.delete_cookie("login")
     return answer
@@ -80,12 +81,14 @@ def place_order():
     try:
         order = database.save_order(who["username"], items, total, address, "Practice card ending in 1111")
     except sqlite3.Error as problem:
-        app.logger.error("could not save order: %s", problem)
+        full = shutil.disk_usage(Path(database.FILE).resolve().parent).free < 65536
+        log(f"ERROR could not save order: {'No space left on device' if full else problem}")
         return error("Sorry, we could not save your order.", 500)
-    print(f"New order {order['number']}: {total} rupees", flush=True)
+    log(f"INFO order {order['number']} saved, {total} rupees")
     return jsonify(order=order), 201
 
 database.prepare()
+log(f"INFO shop started, debug is {'on' if DEBUG else 'off'}")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000)

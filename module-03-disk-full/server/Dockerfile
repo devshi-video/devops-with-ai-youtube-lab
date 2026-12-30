@@ -9,9 +9,13 @@ RUN useradd --system --home-dir /srv/quickcart --shell /usr/sbin/nologin quickca
 RUN useradd --create-home --shell /bin/bash ai-reader && chmod 750 /home/asha \
  && printf '#!/bin/sh\n# Shows which programs use the files of the shop.\nexec /usr/bin/lsof -w +D /srv/quickcart\n' > /usr/local/bin/open-files && chmod 755 /usr/local/bin/open-files \
  && echo 'ai-reader ALL=(root) NOPASSWD: /usr/local/bin/open-files ""' > /etc/sudoers.d/ai-reader
-COPY quickcart.service.sh /etc/init.d/quickcart
-COPY shop.py shop.html /opt/quickcart/
-COPY fill-disk.sh /opt/quickcart/fill-disk.sh
-COPY check.sh /home/asha/check.sh
-RUN chmod 755 /etc/init.d/quickcart /home/asha/check.sh && chmod 700 /opt/quickcart/fill-disk.sh && chown asha:asha /home/asha/check.sh
+COPY quickcart-shop/requirements.txt /opt/quickcart/
+RUN pip install --no-cache-dir -r /opt/quickcart/requirements.txt
+COPY module-03-disk-full/server/quickcart.service.sh /etc/init.d/quickcart
+COPY quickcart-shop/*.py quickcart-shop/shop.html /opt/quickcart/
+COPY quickcart-shop/test-order.py /usr/local/bin/test-order
+COPY module-03-disk-full/server/fill-disk.sh module-03-disk-full/server/old-orders.py /opt/quickcart/
+COPY module-03-disk-full/server/check.sh /home/asha/check.sh
+RUN chmod 755 /etc/init.d/quickcart /home/asha/check.sh && chmod 700 /opt/quickcart/fill-disk.sh /opt/quickcart/old-orders.py && chmod 755 /usr/local/bin/test-order && chown asha:asha /home/asha/check.sh
+ENV PYTHONDONTWRITEBYTECODE=1
 CMD ["sleep", "infinity"]

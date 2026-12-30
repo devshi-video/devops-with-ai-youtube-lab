@@ -2,7 +2,7 @@ name: test-labs
 # Follows the steps of each lab on a clean machine, to make sure that the labs still work.
 on:
   push:
-    paths: ["module-*/**", "quickcart-shop/**", ".github/**"]
+    paths: ["module-*/**", "quickcart-shop/**", "docker/**", ".github/**"]
   schedule:
     - cron: "20 3 * * 1"
   workflow_dispatch:
@@ -29,3 +29,29 @@ jobs:
         with:
           python-version: "3.13"
       - run: bash .github/tests/quickcart-shop.sh
+  # Builds the ready images and puts them in GitHub's image store, for normal computers and for Macs with an Apple chip
+  images:
+    needs: [lab, shop]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/quickcart-shop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker run --privileged --rm tonistiigi/binfmt --install arm64 > /dev/null
+          docker buildx create --use > /dev/null
+          push() { docker buildx build --platform linux/amd64,linux/arm64 --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" "$@" --push . ; }
+          push -f docker/quickcart.Dockerfile -t ghcr.io/devshi-video/quickcart:latest -t "ghcr.io/devshi-video/quickcart:${GITHUB_SHA::7}"
+          push -f module-03-disk-full/server/Dockerfile -t ghcr.io/devshi-video/quickcart-server:module-03
+      - name: Can a student download them without a login?
+        run: |
+          docker logout ghcr.io
+          for image in quickcart:latest quickcart-server:module-03; do
+            if docker pull -q "ghcr.io/devshi-video/$image"; then echo "$image is public"; else echo "::warning::$image is still private. Make it public in the package settings."; fi
+          done

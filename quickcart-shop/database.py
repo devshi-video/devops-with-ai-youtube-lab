@@ -1,4 +1,4 @@
-"""Customers, logins and orders. They are kept in one file, quickcart.db, with SQLite, which comes with Python."""
+"""Customers and orders. They are kept in one file, quickcart.db, with SQLite, which comes with Python."""
 import json
 import os
 import secrets
@@ -6,15 +6,18 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
+from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
-FILE = os.environ.get("DATABASE_FILE", "quickcart.db")
+HOME = os.environ.get("QUICKCART_HOME")
+FILE = os.environ.get("DATABASE_FILE", f"{HOME}/data/quickcart.db" if HOME else "quickcart.db")
 INDIA = timezone(timedelta(hours=5, minutes=30))
 DELIVERY_DAYS = 2
+LOGIN_SECONDS = 7 * 24 * 3600
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS customers (username TEXT PRIMARY KEY, name TEXT NOT NULL, password_hash TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS logins    (token TEXT PRIMARY KEY, username TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS secrets   (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS orders    (number INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL,
                                       address TEXT NOT NULL, paid_with TEXT NOT NULL, placed_on TEXT NOT NULL, delivery_on TEXT NOT NULL);
 """
@@ -27,26 +30,27 @@ def connect():
 def prepare():
     """Make the tables and the practice customer, if they are not there yet."""
     with connect() as db, db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'orders'").fetchone(): return
         db.executescript(TABLES)
-        db.execute("INSERT OR IGNORE INTO customers VALUES (?, ?, ?)", ("shreya", "Shreya", generate_password_hash("test")))
-        if not db.execute("SELECT 1 FROM sqlite_sequence WHERE name = 'orders'").fetchone():
-            db.execute("INSERT INTO sqlite_sequence VALUES ('orders', 1000)")       # the first order is number 1001
+        db.execute("INSERT INTO customers VALUES (?, ?, ?)", ("shreya", "Shreya", generate_password_hash("test")))
+        db.execute("INSERT INTO secrets VALUES ('login', ?)", (secrets.token_hex(32),))
+        db.execute("INSERT INTO sqlite_sequence VALUES ('orders', 1000)")       # the first order is number 1001
+
+def signer():
+    """Signs the login of a customer, so that nobody can invent one. Nothing is written to the disk."""
+    with connect() as db: return URLSafeTimedSerializer(db.execute("SELECT value FROM secrets WHERE name = 'login'").fetchone()["value"])
 
 def log_in(username, password):
     """Returns a login token, or None if the name or the password is wrong."""
-    with connect() as db, db:
-        customer = db.execute("SELECT * FROM customers WHERE username = ?", (username,)).fetchone()
-        if not customer or not check_password_hash(customer["password_hash"], password): return None
-        token = secrets.token_urlsafe(32)
-        db.execute("INSERT INTO logins VALUES (?, ?)", (token, username))
-        return token
-
-def log_out(token):
-    with connect() as db, db: db.execute("DELETE FROM logins WHERE token = ?", (token,))
+    with connect() as db: customer = db.execute("SELECT * FROM customers WHERE username = ?", (username,)).fetchone()
+    if not customer or not check_password_hash(customer["password_hash"], password): return None
+    return signer().dumps(username)
 
 def who_is(token):
+    try: username = signer().loads(token, max_age=LOGIN_SECONDS)
+    except BadData: return None
     with connect() as db:
-        row = db.execute("SELECT username, name FROM customers JOIN logins USING (username) WHERE token = ?", (token,)).fetchone()
+        row = db.execute("SELECT username, name FROM customers WHERE username = ?", (username,)).fetchone()
         return dict(row) if row else None
 
 def save_order(username, items, total, address, paid_with):

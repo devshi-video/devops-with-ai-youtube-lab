@@ -25,6 +25,8 @@ Press `Ctrl+C` to close the shop. To begin again without orders, delete the file
 | `shop.py` | The server. It checks the login, the address and the card, and it counts the total |
 | `products.py`, `prices.py` | What the shop sells, and for how much |
 | `database.py` | Saves customers and orders in `quickcart.db` |
+| `logs.py` | Writes down what the shop does, and what goes wrong |
+| `test-order.py` | Places one test order from the terminal |
 | `requirements.txt` | The library that the shop needs |
 
 The shop saves only the last four digits of the card, and it never saves the password itself.

@@ -2,8 +2,14 @@
 # Starts a new practice server with a small, full disk, and opens it for you.
 set -e
 cd "$(dirname "$0")"
-echo "Preparing the practice server. The first time takes a minute or two."
-docker build -q -t quickcart-server server >/dev/null
+ready=ghcr.io/devshi-video/quickcart-server:module-03
+echo "Preparing the practice server."
+if [ -z "$QUICKCART_BUILD" ] && docker pull -q "$ready" >/dev/null 2>&1; then
+  docker tag "$ready" quickcart-server
+else                                       # no ready image, so build it here
+  echo "Building it on your machine. This takes a minute or two."
+  docker build -q -t quickcart-server -f server/Dockerfile .. >/dev/null
+fi
 docker rm -f quickcart-server >/dev/null 2>&1 || true
 docker run -d --init --name quickcart-server --hostname quickcart-server --cap-add SYS_PTRACE \
   --tmpfs /srv/quickcart:size=60m,mode=755 -p 8000:8000 quickcart-server >/dev/null
@@ -14,6 +20,7 @@ url="http://localhost:8000"
 [ -n "$CODESPACE_NAME" ] && url="https://$CODESPACE_NAME-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 echo
 echo "The shop is open. Visit it in your browser:  $url"
+echo "Log in as shreya, with the password test."
 echo
 [ "$1" = "--no-shell" ] && exit 0
 echo "Ready. You are now on the server as asha. Type exit to leave."
