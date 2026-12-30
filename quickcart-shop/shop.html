@@ -57,6 +57,7 @@ async function call(path, data) {
   try { answer = await fetch("api/" + path, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); }
   catch { throw new Error("The shop does not answer. Is it running?"); }
   const result = await answer.json().catch(() => ({ error: "Something went wrong." }));
+  if (answer.status === 401 && customer) { customer = null; afterLogin = location.hash.slice(1); go("login"); }      // the login is over: log in, and come back to this page
   if (!answer.ok) throw new Error(result.error + (answer.status >= 500 ? ` (Error ${answer.status})` : ""));
   return result;
 }
@@ -78,7 +79,7 @@ function demo(path, data) {
 }
 
 // ---------- What we know
-let customer = null, products = [], delivery = 0, cart = store.get("cart") || {}, address = null, lastOrder = null;
+let customer = null, afterLogin = "store", products = [], delivery = 0, cart = store.get("cart") || {}, address = null, lastOrder = null;
 const find = id => products.find(p => p.id === id);
 const lines = () => Object.keys(cart).map(find).filter(Boolean);
 const goods = () => lines().reduce((sum, p) => sum + p.price * cart[p.id], 0);
@@ -144,7 +145,7 @@ function showItems() {
 async function show() {
   let page = location.hash.slice(1) || "store";
   if (!pages[page]) page = "store";
-  if (!customer) page = "login"; else if (page === "login") page = "store";
+  if (!customer) { if (page !== "login") afterLogin = page; page = "login"; } else if (page === "login") page = "store";
   if (["address", "payment"].includes(page) && !count()) page = "cart";
   if (page === "payment" && !address) page = "address";
   if (page === "done" && !lastOrder) page = "orders";
@@ -177,7 +178,7 @@ document.addEventListener("submit", async event => {
   const form = event.target, button = form.querySelector("button:not([type=button])"), data = Object.fromEntries(new FormData(form));
   button.disabled = true; $("message").textContent = "";
   try {
-    if (form.id === "login") { customer = (await call("login", data)).customer; go("store"); }
+    if (form.id === "login") { customer = (await call("login", data)).customer; go(afterLogin); afterLogin = "store"; }
     if (form.id === "address") { address = data; go("payment"); }
     if (form.id === "payment") {
       const card = { number: data.number.replace(/\s/g, ""), expiry: data.expiry.trim(), cvv: data.cvv.trim() };

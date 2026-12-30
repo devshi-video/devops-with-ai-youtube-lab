@@ -8,6 +8,7 @@ if sys.argv[1:] != ["sum"]:
     import database
     database.prepare()
     with database.connect() as db, db:
+        db.execute("UPDATE secrets SET value = 'practice-server'")      # so that a login stays valid on the next practice server
         for n in range(120):
             db.execute("INSERT INTO orders (username, items, total, address, paid_with, placed_on, delivery_on) VALUES (?, ?, 85, ?, 'Practice card ending in 1111', '2026-12-28', '2026-12-30')",
                        (("anita", "farhan", "lakshmi")[n % 3], '[{"id": "notebook", "quantity": 1, "price": 65}]', '{"name": "Practice", "phone": "9000000000", "street": "Practice Road", "city": "Bengaluru", "pin": "560001"}'))

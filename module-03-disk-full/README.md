@@ -17,10 +17,11 @@ cd module-03-disk-full
 ./start.sh
 ```
 
-The first time takes a minute or two. The last lines should look like this:
+The first time it downloads the ready server. The last lines should look like this:
 
 ```text
 The shop is open. Visit it in your browser:  http://localhost:8000
+Log in as shreya, with the password test.
 
 Ready. You are now on the server as asha. Type exit to leave.
 asha@quickcart-server:~$
@@ -28,7 +29,7 @@ asha@quickcart-server:~$
 
 **3. Open the address in your browser.** `Ctrl` + click on it in the terminal. In a codespace the address is longer, and it ends with `app.github.dev`.
 
-You should see QuickCart with six products. The setup is ready, and the story can start. **Keep this browser tab and this terminal open.** You need both until the end.
+Log in as **shreya** with the password **test**, as in Module 0. You should see the store with eight products. The setup is ready, and the story can start. **Keep this browser tab and this terminal open.** You need both until the end.
 
 ## The ticket
 
@@ -43,7 +44,8 @@ Never start with the server. First check what the customer sees. In the browser:
 1. Look at the products.
 2. Search for `note`.
 3. Press **Add to cart**.
-4. Press **Checkout**.
+4. Open the **Cart**, and continue to the address. Press **Fill in a practice address**.
+5. Press **Fill in the practice card**, and pay.
 
 What works, and what does not?
 
@@ -52,25 +54,26 @@ What works, and what does not?
 
 | What you did | Result |
 | --- | --- |
-| Open the shop | Works |
+| Log in | Works |
 | Search | Works |
 | Add to cart | Works |
-| **Checkout** | **Sorry, we could not save your order. (Error 500)** |
+| Cart and address | Works |
+| **Pay, and place the order** | **Sorry, we could not save your order. (Error 500)** |
 
 Meera is right. Error 500 means that something went wrong on the **server**, not in your browser. So that is where we look.
 
 </details>
 
-Leave the notebook in the cart. You will need it again.
+Shreya filled in everything, and she has no order. Leave this page open. You will press the same button again.
 
 Now go to the terminal. `asha@quickcart-server` tells you who and where you are. You can ask the shop from here too, without a browser:
 
 ```bash
 curl localhost:8000
-curl -X POST localhost:8000/order
+test-order
 ```
 
-The first command opens the shop. The second one tries to order, and you get the same message as in the browser.
+The first command opens the shop. `test-order` is a small program of the team. It logs in as Shreya and orders one notebook, and you get the same message as in the browser.
 
 ## Warm-up. Your first Linux commands
 
@@ -237,14 +240,14 @@ df -h /srv/quickcart
 
 </details>
 
-**Can customers order again?** Go back to the browser. The notebook is still in your cart. Press **Checkout**:
+**Can customers order again?** Go back to the browser, where the payment page is still open. Press **Pay** again. (If you closed the page, your cart is still there. Fill in the address and the card once more.)
 
-> Order saved. Thank you!
+> Payment accepted. Order placed!
 
-This is what Meera was waiting for. Your order is now on the server too:
+This is what Meera was waiting for. Open **My orders**: the order is there, with the delivery date. The server wrote it down too:
 
 ```bash
-tail -n 1 data/orders.csv
+tail -n 1 logs/app.log
 ```
 
 ## Step 8. Fix the cause, not only the symptom
@@ -373,7 +376,7 @@ docker exec -it -u asha -w /srv/quickcart quickcart-server bash -l
 | Does its fix use `rm` or `truncate`? | |
 | How long did you need, and how long did AI need? | |
 
-**You do the fix**, as in Steps 7 and 8. Then press **Checkout** in the browser, and run `~/check.sh`.
+**You do the fix**, as in Steps 7 and 8. Then place an order in the browser, and run `~/check.sh`.
 
 <details>
 <summary>Show the commands</summary>
