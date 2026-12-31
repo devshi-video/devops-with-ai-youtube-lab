@@ -22,8 +22,6 @@ cd shop
 
 The first time takes a few minutes. At the end, you see the address of the shop. Open it in your browser.
 
-> **Safari wants to save a file instead of opening the shop?** Click Cancel, and open the same address in Chrome. Log in to GitHub there first.
-
 **What is new in the shop?** You can look around without a login. You log in only when you want to buy.
 
 ## The ticket
@@ -530,7 +528,6 @@ To do the lab again, run `./start.sh` in the folder `module-06-connect-the-datab
 
 | Message | What to do |
 | --- | --- |
-| Safari wants to save a file instead of opening the shop | Click Cancel. Open the same address in Chrome, and log in to GitHub there first |
 | `no configuration file provided` | You are in the wrong folder. Go to `shop` |
 | `yaml: ...` or `did not find expected key` | Look at the spaces in the line it names. Compare with the finished file in Step 6 |
 | `port is already allocated` or `address already in use`, with 8000 | Another shop is open. Run `docker rm -f shop` |
