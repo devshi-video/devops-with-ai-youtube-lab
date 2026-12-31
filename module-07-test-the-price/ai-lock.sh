@@ -3,8 +3,7 @@
 #   1. change files of the shop         shop/NAME.py
 #   2. add NEW tests                    tests/test_NAME.py
 # Everything else stops the pipeline: changing or deleting our tests, the pipeline, or this lock.
-# Use: ./ai-lock.sh main
-cd "$(dirname "$0")" || exit 1
+# Use it in the folder module-07-test-the-price: ./ai-lock.sh main
 here=$(git rev-parse --show-prefix)
 start=$(git merge-base "${1:-main}" HEAD) || exit 1
 not_allowed=$(git diff --name-status --no-renames "$start" HEAD | grep -vE "^M	${here}shop/[a-z_]+\.py$|^A	${here}tests/test_[a-z_]+\.py$")

@@ -386,10 +386,12 @@ And at the end, there is one more step:
 ```yaml
       - name: AI may not change our tests
         if: startsWith(github.head_ref, 'ai/')
-        run: ./ai-lock.sh HEAD^1
+        run: |
+          git show HEAD^1:./ai-lock.sh > /tmp/ai-lock.sh
+          bash /tmp/ai-lock.sh HEAD^1
 ```
 
-It runs only for branches whose name starts with `ai/`.
+It runs only for branches whose name starts with `ai/`. `HEAD^1` is `main` before your change. So the pipeline takes the lock **from main**, and an AI branch cannot bring its own, weaker lock.
 
 ```bash
 git add ../.github/workflows/shop-tests.yml
@@ -479,7 +481,7 @@ git pull
 
 **Look as a customer once more.** Buy 3 pens. The bank asks for ₹50.
 
-> **Careful:** a clever change could also weaken the lock or the pipeline itself. The pipeline would show it as a changed file. So read **Files changed** before each merge.
+> **Careful:** the lock is good, but not perfect. A branch can also change the pipeline file, and then the lock may not run at all. You can see that in **Files changed**. So read it before each merge.
 
 ## Final result
 
