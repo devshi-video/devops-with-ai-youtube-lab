@@ -12,3 +12,5 @@ module-05-pack-the-shop/shop/
 module-05-pack-the-shop/version-3/
 module-06-connect-the-database/shop/
 module-06-connect-the-database/warm-up/
+module-07-test-the-price/box/
+.pytest_cache/

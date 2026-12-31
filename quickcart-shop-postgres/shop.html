@@ -192,7 +192,7 @@ async function show() {
   if (customer && ["login", "signup"].includes(page)) page = "store";
   if (["address", "payment", "bank"].includes(page) && !count()) page = "cart";
   if (["payment", "bank"].includes(page) && !address) page = "address";
-  if (page === "bank" && (!payment || payment.amount !== goods() + delivery)) page = "payment";      // the cart changed: pay again
+  if (page === "bank" && (!payment || payment.cart !== JSON.stringify(cart))) page = "payment";      // the cart changed: pay again
   if (page === "done" && !lastOrder) page = "orders";
   try {
     const list = page === "orders" ? (await call("orders")).orders : null;
@@ -234,7 +234,7 @@ document.addEventListener("submit", async event => {
     if (form.id === "payment") {
       // Anything else never leaves this browser
       if (!Object.values(PRACTICE[method]).some(values => same(values, data))) throw new Error("Not accepted. PracticePay knows only the practice values. Never type a real card or UPI ID.");
-      payment = (await call("payments", { cart, method, details: plain(data) })).payment; go("bank");
+      payment = (await call("payments", { cart, method, details: plain(data) })).payment; payment.cart = JSON.stringify(cart); go("bank");
     }
     if (form.id === "bank") {
       lastOrder = (await call("orders", { cart, address, payment: payment.token, code: data.code.trim() })).order; cart = {}; payment = null; store.set("cart", cart); go("done");

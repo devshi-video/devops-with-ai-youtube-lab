@@ -1,0 +1,14 @@
+Title:    New price for the pencil
+Author:   Ravi, yesterday, 5:40 p.m.
+Text:     Meera wants the pencil at 6 rupees. Only one line changed.
+Approved: Asha, 5:50 p.m. "Looks good!"
+
+--- a/shop/prices.py
++++ b/shop/prices.py
+@@ -1,5 +1,5 @@
+ """All prices of the shop, in rupees."""
+-NOTEBOOK = 65
++NOTEBOOK = 6
+ PEN = 10
+ PENCIL = 5
+ ERASER = 8
