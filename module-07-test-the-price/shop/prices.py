@@ -1,7 +1,7 @@
 """All prices of the shop, in rupees."""
 NOTEBOOK = 6
 PEN = 10
-PENCIL = 6
+PENCIL = 5
 ERASER = 8
 RULER = 15
 MARKER = 25
