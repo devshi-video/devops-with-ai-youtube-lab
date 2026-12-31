@@ -2,7 +2,7 @@ name: test-labs
 # Follows the steps of each lab on a clean machine, to make sure that the labs still work.
 on:
   push:
-    paths: ["module-*/**", "tools/**", "quickcart-shop/**", "docker/**", ".github/**"]
+    paths: ["module-*/**", "tools/**", "quickcart-shop/**", "quickcart-shop-postgres/**", "docker/**", ".github/**"]
   schedule:
     - cron: "20 3 * * 1"
   workflow_dispatch:
@@ -10,11 +10,12 @@ permissions:
   contents: read
 jobs:
   lab:
+    if: github.repository == 'devshi-video/devops-with-ai-youtube-lab'      # not in the copies of students
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        module: ["01", "03", "04", "05"]
+        module: ["01", "03", "04", "05", "06"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -22,6 +23,7 @@ jobs:
           python-version: "3.13"
       - run: bash .github/tests/module-${{ matrix.module }}.sh
   shop:
+    if: github.repository == 'devshi-video/devops-with-ai-youtube-lab'      # not in the copies of students
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,7 +34,7 @@ jobs:
   # Builds the ready images and puts them in GitHub's image store, for normal computers and for Macs with an Apple chip
   images:
     needs: [lab, shop]
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'devshi-video/devops-with-ai-youtube-lab' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

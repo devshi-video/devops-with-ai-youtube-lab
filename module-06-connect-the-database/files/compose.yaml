@@ -1,0 +1,21 @@
+name: quickcart
+
+services:
+  shop:
+    build: .
+    image: quickcart:6
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: localhost
+      DB_PASSWORD: practice-only-123
+
+  db:
+    image: postgres:18-alpine
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: quickcart
+      POSTGRES_PASSWORD: practice-only-123
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d:ro
