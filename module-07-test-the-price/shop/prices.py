@@ -1,5 +1,5 @@
 """All prices of the shop, in rupees."""
-NOTEBOOK = 65
+NOTEBOOK = 6
 PEN = 10
 PENCIL = 6
 ERASER = 8
