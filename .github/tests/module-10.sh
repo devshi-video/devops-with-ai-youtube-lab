@@ -4,7 +4,14 @@ say() { echo "=== $*"; }
 root=$PWD; cd module-10-the-terraform-plan; README=$PWD/README.md
 part() { awk -v h="## $1" 'index($0,h)==1{on=1;print;next} /^## /{on=0} on' "$README"; }
 block() { part "$1" | awk -v k="$2" -v n="$3" '$0=="```"k{c++;on=1;next} /^```/{on=0} on&&c==n'; }      # the n-th block of a step, exactly as in the README
-run() { block "$1" bash "$2" > /tmp/w; test -s /tmp/w; cat /tmp/w; while read -r line; do if [[ $line == "terraform apply" ]]; then echo yes | terraform apply > /tmp/a 2>&1 || { cat /tmp/a; return 1; }; tail -12 /tmp/a; else eval "$line"; fi; done < <(cat /tmp/w) 3<&0; }
+plain() { sed 's/\x1b\[[0-9;]*m//g' "$1"; }      # without the colours of Terraform
+run() {
+  block "$1" bash "$2" > /tmp/w; test -s /tmp/w; local result=0 line
+  while read -r line <&3; do
+    if [[ $line == "terraform apply" ]]; then echo yes | terraform apply; elif [[ $line == *"<"* ]]; then eval "$line"; else eval "$line" < /dev/null; fi || { result=1; break; }
+  done 3< /tmp/w > /tmp/r 2>&1
+  plain /tmp/r; return $result
+}
 orders() { docker exec "quickcart-$1-database" psql -U quickcart -Atc 'SELECT count(*) FROM orders'; }
 ready() { for _ in $(seq 30); do docker exec "quickcart-$1-database" psql -h localhost -U quickcart -c 'SELECT 1 FROM orders' > /dev/null 2>&1 && return; sleep 1; done; }
 place() { python3 - "$1" "$2" "$3" <<'P'
@@ -25,7 +32,7 @@ place main.tf '# The server of the database. All' "$(block 'Step 4' terraform 1)
   }
 
 $(block 'Step 4' terraform 2)"; cat main.tf; run 'Step 4' 2 | tee /tmp/o; grep 'Plan: 2 to add, 0 to change, 1 to destroy' /tmp/o; run 'Step 4' 3; ready live; [ "$(orders live)" = 0 ]; run 'Step 4' 4; [ "$(orders live)" = 1 ]; python3 "$root/quickcart-shop/test-order.py"; [ "$(orders live)" = 2 ]
-say "Step 5"; sed -i "s/\"server-1\"/$new/" main.tf; run 'Step 5' 1 | tee /tmp/o; grep 'Plan: 1 to add, 0 to change, 1 to destroy' /tmp/o; no grep '# docker_volume' /tmp/o; run 'Step 5' 2 | tee /tmp/o; grep '^quickcart-database' /tmp/o; ready live; [ "$(orders live)" = 2 ]; no run 'Step 5' 3 | tee /tmp/o; grep 'Instance cannot be destroyed' /tmp/o || terraform plan -destroy -no-color 2>&1 | grep 'Instance cannot be destroyed'
+say "Step 5"; sed -i "s/\"server-1\"/$new/" main.tf; run 'Step 5' 1 | tee /tmp/o; grep 'Plan: 1 to add, 0 to change, 1 to destroy' /tmp/o; no grep '# docker_volume' /tmp/o; run 'Step 5' 2 | tee /tmp/o; grep '^quickcart-database' /tmp/o; ready live; [ "$(orders live)" = 2 ]; no run 'Step 5' 3; plain /tmp/r | grep 'Instance cannot be destroyed'
 say "Step 6"; run 'Step 6' 1 | tee /tmp/o; grep '~ restart .*"no" -> "unless-stopped"' /tmp/o; grep '0 to add, 1 to change, 0 to destroy' /tmp/o; no ../check.sh; run 'Step 6' 2
 say "Step 7"; run 'Step 7' 1; run 'Step 7' 2 | tee /tmp/o; grep '4 to add' /tmp/o; terraform plan -no-color | grep 'No changes'; (cd "$root" && git status --short); [ -z "$(cd "$root" && git status --short)" ]
 say "Step 9: the ticket, and the lock"; run 'Step 9' 1; ../ai-terraform.sh state list | grep 'docker_volume.orders'; ../ai-terraform.sh validate; ../ai-terraform.sh plan | tee /tmp/o; grep 'docker_volume.orders will be destroyed' /tmp/o; no grep practice-only /tmp/o; run 'Step 9' 3 | tee /tmp/o; grep 'because docker_volume.orders is not in configuration' /tmp/o
