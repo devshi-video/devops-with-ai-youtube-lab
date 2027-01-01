@@ -1,0 +1,30 @@
+name: quickcart-8
+
+services:
+  shop:
+    build: .
+    image: quickcart:${TAG:-8}
+    ports:
+      - "${SHOP_PORT:-8000}:8000"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: quickcart
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - orders:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "quickcart"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  orders:

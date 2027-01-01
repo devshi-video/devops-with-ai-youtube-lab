@@ -14,3 +14,6 @@ module-06-connect-the-database/shop/
 module-06-connect-the-database/warm-up/
 module-07-test-the-price/box/
 .pytest_cache/
+module-08-read-the-log/box/
+module-08-read-the-log/test-box/
+module-08-read-the-log/build.log
