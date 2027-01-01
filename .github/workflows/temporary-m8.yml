@@ -2,19 +2,8 @@ name: Temporary Module 8
 on: { push: { branches: [module-08] } }
 permissions: { contents: read }
 jobs:
-  record:
+  real:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: module-08-read-the-log } }
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          mkdir out; ./pipeline.sh || true; cp build.log out/ticket-1.log
-          sed -i '/POSTGRES_USER/{n;s/ DB_PASSWORD/ POSTGRES_PASSWORD/;}' files/compose.yaml
-          sed -i 's/^flask==.*/flask==3.1.33/' files/requirements.txt; docker rmi quickcart:test || true
-          ./pipeline.sh || true; cp build.log out/ticket-2.log
-          sed -i 's/^flask==.*/flask==3.1.3/' files/requirements.txt; ./pipeline.sh || true; cp build.log out/green.log
-          for f in ticket-1 ticket-2 green; do echo "@@@ $f"; gzip -9c out/$f.log | base64 -w 0; echo; done; echo "@@@ end"
-      - run: |
-          curl -fsSL https://ollama.com/install.sh | sh > /dev/null 2>&1; sleep 3; ollama --version
-          ollama pull llama3.2:1b > /dev/null 2>&1; ollama pull llama3.2 > /dev/null 2>&1; ollama list
-          timeout 1300 python3 -u ../.github/temporary/try.py || true
+      - run: bash .github/temporary/real.sh
