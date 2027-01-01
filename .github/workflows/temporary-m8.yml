@@ -17,4 +17,4 @@ jobs:
       - run: |
           curl -fsSL https://ollama.com/install.sh | sh > /dev/null 2>&1; sleep 3; ollama --version
           ollama pull llama3.2:1b > /dev/null 2>&1; ollama pull llama3.2 > /dev/null 2>&1; ollama list
-          python3 ../.github/temporary/try.py
+          timeout 1000 python3 -u ../.github/temporary/try.py || true

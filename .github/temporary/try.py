@@ -3,7 +3,7 @@ sys.path.insert(0, "."); import explain as e
 e.hide = lambda t: re.sub(r"(PASSWORD\s*[=:]\s*)\S+", r"\1(hidden)", t, flags=re.I)
 def real(q, lines): return len(q) > 10 and any(q in l for l in lines)
 def raw(prompt, model, ctx, fmt=e.ANSWER):
-    d = {"model": model, "prompt": prompt, "stream": False, "options": {"temperature": 0, "seed": 1, "num_ctx": ctx}}
+    d = {"model": model, "prompt": prompt, "stream": False, "options": {"temperature": 0, "seed": 1, "num_ctx": ctx, "num_predict": 300}}
     if fmt: d["format"] = fmt
     t = time.time()
     try: a = json.load(urllib.request.urlopen(urllib.request.Request(e.OLLAMA, json.dumps(d).encode(), {"Content-Type": "application/json"}), timeout=1500))

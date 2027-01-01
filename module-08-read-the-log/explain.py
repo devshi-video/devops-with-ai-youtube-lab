@@ -56,7 +56,7 @@ ANSWER = {"type": "object", "required": ["quote", "cause", "check"],
 
 def ask(prompt, model):
     """Sends one question to Ollama, and waits for the answer. Nothing leaves your computer."""
-    question = {"model": model, "prompt": prompt, "stream": False, "format": ANSWER, "options": {"temperature": 0, "seed": 1, "num_ctx": 4096}}
+    question = {"model": model, "prompt": prompt, "stream": False, "format": ANSWER, "options": {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 300}}
     request = urllib.request.Request(OLLAMA, json.dumps(question).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=600) as answer: return json.loads(json.load(answer)["response"])
 
