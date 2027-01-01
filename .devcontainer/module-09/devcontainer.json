@@ -1,0 +1,34 @@
+{
+  "name": "Module 9: Unexpected Cloud Spending",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [
+    8000,
+    8001
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "QuickCart shop",
+      "onAutoForward": "notify"
+    },
+    "8001": {
+      "label": "Bill of QuickCart",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "module-09-the-aws-bill/README.md"
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+name: quickcart-9
+
+services:
+  # The shop. In real life, it runs on the server in the cloud. Here it runs on your computer
+  shop:
+    build: .
+    image: quickcart:9
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: quickcart
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - orders:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "quickcart"]
+      interval: 3s
+      retries: 20
+
+  # The practice cloud: Moto, a program that answers like AWS. It forgets everything when it stops
+  cloud:
+    image: ghcr.io/getmoto/motoserver:5.2.7
+    environment:
+      INITIAL_NO_AUTH_ACTION_COUNT: "9999999"
+    volumes:
+      - ../cloud:/lab/cloud:ro
+      - your-key:/keys/you
+      - ai-key:/keys/ai
+
+  bill:
+    image: ghcr.io/getmoto/motoserver:5.2.7
+    entrypoint: ["python", "/lab/cloud/bill.py"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - ../cloud:/lab/cloud:ro
+      - your-key:/keys/you:ro
+
+  # Two places to type aws commands. Each one has only its own key, and both know only the practice cloud
+  cli: &cli
+    image: amazon/aws-cli:latest
+    entrypoint: ["sleep", "infinity"]
+    init: true
+    working_dir: /lab
+    environment: &settings
+      AWS_ENDPOINT_URL: http://cloud:5000
+      AWS_DEFAULT_REGION: ap-south-1
+      AWS_PAGER: ""
+      AWS_SHARED_CREDENTIALS_FILE: /keys/credentials
+    volumes:
+      - ..:/lab:ro
+      - your-key:/keys:ro
+
+  ai-cli:
+    <<: *cli
+    volumes:
+      - ai-key:/keys:ro
+
+volumes:
+  orders:
+  your-key:
+  ai-key:

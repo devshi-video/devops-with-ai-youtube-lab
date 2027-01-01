@@ -1,0 +1,6 @@
+{
+  "BudgetName": "quickcart-month",
+  "BudgetLimit": { "Amount": "50", "Unit": "USD" },
+  "TimeUnit": "MONTHLY",
+  "BudgetType": "COST"
+}

@@ -1,0 +1,12 @@
+{
+  "Effect": "Allow",
+  "Action": [
+    "ec2:Describe*",
+    "s3:ListAllMyBuckets",
+    "s3:GetBucketPolicy",
+    "s3:GetBucketPublicAccessBlock",
+    "budgets:ViewBudget",
+    "budgets:DescribeBudgets"
+  ],
+  "Resource": "*"
+}
