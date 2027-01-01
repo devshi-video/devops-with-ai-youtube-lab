@@ -10,7 +10,8 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 | 4 | [Exposed Database Credentials - A password was pushed to GitHub](module-04-leaked-password/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-04%2Fdevcontainer.json) |
 | 5 | [Environment Inconsistencies - Pack the shop in a box](module-05-pack-the-shop/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-05%2Fdevcontainer.json) |
 | 6 | [Database Connection Failures - Connect the shop to its database](module-06-connect-the-database/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-06%2Fdevcontainer.json) |
-| 7 to 16 | Coming | |
+| 7 | [Pricing Bug in Production - Catch a wrong price before the customers do](module-07-test-the-price/README.md) | [Make your own copy first](module-07-test-the-price/README.md#before-the-story-your-own-copy-and-the-shop) |
+| 8 to 16 | Coming | |
 
 ## Set this once, before your first lab
 
@@ -37,7 +38,7 @@ Click **Save** after each one.
 3. Run `check.sh` (Module 2: `check-setup.sh`) to see whether your fix works.
 4. If you are stuck, open **Show the answer** inside the step. Try it yourself first.
 
-The codespace is created in **your own** GitHub account and already has the lab files and tools. You do not need to clone or fork this repository. If you do work in a fork, start the codespace from your fork (**Code → Codespaces → three dots → New with options**), because the buttons above always open this original repository.
+The codespace is created in **your own** GitHub account and already has the lab files and tools. You do not need to clone or copy this repository. **Module 7 is different:** there you make your own copy with **Use this template**, because you build a pipeline in it. Start the codespace from your copy (**Code → Codespaces → three dots → New with options**), because the buttons above always open this original repository.
 
 **Free limit:** GitHub Free accounts get [120 compute hours a month](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). A 2-core machine uses two per hour, so that is 60 hours. When you finish, stop or delete it at [github.com/codespaces](https://github.com/codespaces).
 
@@ -53,6 +54,7 @@ Both work, and the lab steps are the same. Codespaces is the easy way, because e
 | **4** | Git and Python. The lab gets the rest by itself |
 | **5** | Docker |
 | **6** | Docker, and Python 3 for one small test program |
+| **7** | Docker, Git and Python 3. On Ubuntu also `sudo apt install -y python3-venv` |
 
 Finish Module 2 first, then get the labs:
 
