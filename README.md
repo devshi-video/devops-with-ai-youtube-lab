@@ -15,7 +15,6 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 | 9 | [Unexpected Cloud Spending - Find the waste in the AWS bill](module-09-the-aws-bill/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-09%2Fdevcontainer.json) |
 | 10 | [Destructive Infrastructure Changes - Read the plan before the server is gone](module-10-the-terraform-plan/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-10%2Fdevcontainer.json) |
 | 11 | [Botched Release - Go back, and release again safely](module-11-the-friday-release/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-11%2Fdevcontainer.json) |
-| 12 to 16 | Coming | |
 
 ## Set this once, before your first lab
 
