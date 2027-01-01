@@ -11,7 +11,7 @@ shop_open() { curl -fs localhost:8000/api/products/notebook; }
 doors() { [ "$(cloud ec2 describe-security-group-rules --query 'SecurityGroupRules[?!IsEgress && CidrIpv4==`0.0.0.0/0`].FromPort')" = 443 ]; }
 asha() { curl -fs localhost:8001/knock/203.0.113.7/5432 | grep -q OPEN && curl -fs localhost:8001/knock/203.0.113.8/5432 | grep -q CLOSED; }
 private() { [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8001/public/quickcart-invoices/invoice-1001.txt)" = 403 ] && cloud s3 ls s3://quickcart-invoices | grep -q invoice-1001; }
-alert() { cloud budgets describe-notifications-for-budget --account-id 123456789012 --budget-name quickcart-month | grep -q 80; }
+alert() { cloud budgets describe-notifications-for-budget --account-id 123456789012 --budget-name quickcart-month | grep -q 90; }
 check "The server, its disk and the backup are still there" "You deleted something that QuickCart needs. Run ./start.sh and do it again" needed
 check "Customers can use the shop" "Run ./start.sh" shop_open
 check "The bill is back to 40.42" "Something without a name is still there: ./show.sh servers, disks, addresses, nat (Step 3)" bill

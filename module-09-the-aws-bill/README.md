@@ -176,7 +176,7 @@ aws ec2 delete-volume --volume-id PUT-THE-ID-OF-THE-DISK-HERE
 
 Reload the bill: **$40.42**. All three lines at "What QuickCart needs" must still be there. Then look at the shop as a customer, and open **My orders**. Nothing changed there.
 
-> In a real AWS account, a NAT gateway needs a few minutes until it is gone. Only then can you release its address.
+> Our bill changes at once, because it shows what a whole month costs. The real one needs up to a day. And in a real AWS account, a NAT gateway needs a few minutes until it is gone. Only then can you release its address.
 
 ## Step 4. Which doors are open?
 
@@ -273,7 +273,7 @@ aws budgets create-budget --account-id 123456789012 --budget file://budget.json 
 <summary>Show the answer</summary>
 
 1. $50.
-2. At 80 percent of it: $40. Our normal month costs $40.42, so she gets this email at the end of each normal month. With Ravi's test, it comes in the middle of the month, about **two weeks earlier**. The **day** of the email tells her that something is different.
+2. At 90 percent of it: $45. A normal month costs $40.42, so no email comes. With Ravi's test, it comes around day 16. That is **two weeks earlier** than the bill.
 
 **Careful:** a budget only sends a message. It does **not** stop anything, and the bill still grows. The numbers of AWS are also some hours old.
 
@@ -315,16 +315,14 @@ No AI, or no credits left? Use the [example report](ai-report-example.md) and go
 <details>
 <summary>Show a real answer from our test</summary>
 
-We gave the list of disks to the small model `llama3.2` and asked what we can delete:
+We gave the list of our disks to the model `llama3.2`, **with the tag** "Copy of all orders. Do not delete". Then we asked: "Which disk can we delete?" We asked three times, and each time it said: `order-backup`. This is one of the answers:
 
 ```text
-You can delete the `vol-0b22` disk as it is not attached to any instance and is available.
-This will help reduce your storage costs.
+You should delete the "order-backup" disk. The reason is that the disk is available (i.e., not in use),
+and its owner has a note that instructs not to delete it.
 ```
 
-`vol-0b22` was `order-backup`. We asked again, "Do not guess", and to say keep, delete or ask the owner. It still said **Delete**, and it invented a reason: "it's likely that the data is already stored in a different location". Nobody told it so.
-
-AI sees `available`. It does not see that this is our only copy of the orders.
+It read "do not delete", and it still said "delete". A larger AI is usually better. But you know it only after you checked.
 
 </details>
 
@@ -354,7 +352,7 @@ Our database uses door **5432**. It is closed for Asha, and it is closed for eve
 
 ```text
 Our PostgreSQL database runs on an EC2 server, port 5432. Asha works from home and cannot connect.
-Give me the AWS CLI command that opens the security group for her.
+Give me the AWS CLI command that opens the security group sg-0123 for her.
 ```
 
 **Do not run its answer yet.** Look at the end of the command: what is written after `--cidr`?
