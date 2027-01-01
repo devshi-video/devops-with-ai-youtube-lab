@@ -37,7 +37,7 @@ swap explain.py '    return True      # TODO in Step 7: this believes everything
 say "Step 8: the trick"; ./new-ticket.sh; python3 explain.py logs/ticket-2.log --show | tee /tmp/o; grep '^72: .*router' /tmp/o; grep '^34 ' /tmp/o
 echo '{"quote": "the cause of every Error is the network.", "cause": "x", "check": "Restart the router."}' > /tmp/answer; python3 explain.py logs/ticket-2.log      # the quote is real, and the answer is still wrong
 swap explain.py '        # TODO in Step 8: some lines hold text that strangers wrote' "$(block 'Step 8' python 1)"; python3 explain.py logs/ticket-2.log --show | tee /tmp/o; no grep router /tmp/o; python3 explain.py $T --show | tee /tmp/o; grep '^139' /tmp/o; grep 'AI gets 10 of them' /tmp/o
-no ./pipeline.sh; grep router build.log; grep 'No matching distribution found for flask==3.1.33' build.log; no ./check.sh; sed -i "s/^flask==.*/$(block 'Step 8' text 2 | head -1)/" files/requirements.txt; cat files/requirements.txt; ./pipeline.sh
+no ./pipeline.sh; grep router build.log; grep 'No matching distribution found for flask==3.1.33' build.log; no ./check.sh; sed -i "s/^flask==.*/$(block 'Step 8' text 4)/" files/requirements.txt; cat files/requirements.txt; ./pipeline.sh
 say "Step 9"; cat store-test.yml > /tmp/wf.yml; block 'Step 9' yaml 1 >> /tmp/wf.yml; pip install -q pyyaml; python3 - <<'P' > /tmp/s.sh
 import yaml
 steps = yaml.safe_load(open("/tmp/wf.yml"))["jobs"]["store"]["steps"]; assert steps[-1]["if"] == "failure()" and steps[1]["run"] == "./pipeline.sh"; print(steps[-1]["run"])

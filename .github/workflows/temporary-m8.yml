@@ -1,9 +1,0 @@
-name: Temporary Module 8
-on: { push: { branches: [module-08] } }
-permissions: { contents: read }
-jobs:
-  real:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: bash .github/temporary/real.sh

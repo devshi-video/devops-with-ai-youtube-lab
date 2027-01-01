@@ -245,8 +245,10 @@ It needs a minute or more. Is the answer right?
 In our test, both the small and the larger model blamed the connection:
 
 ```text
-1. **Connection refused**: This error occurs when the container is trying to establish a connection
-   to the host machine (localhost) on port 8008. It's likely that the container is not running ...
+The error message "Connection refused" indicates that the container is unable to establish
+a connection to the database. This could be due to various reasons such as: ...
+5. Update the container image ...
+6. Use a different port ...
 ```
 
 Look at the last line of `ask.py`. In our test, AI read about **2,050 tokens**. A token is a piece of a word, often 3 or 4 letters. The log has more than 100,000 characters, so AI saw only a small part. Nobody told us: there was no error and no warning. The cause in line 139 was cut away, and the 300 loud lines stayed.
@@ -306,15 +308,19 @@ grep -nF "PUT THE QUOTE HERE" logs/ticket-1.log
 <details>
 <summary>Show an example (use this also if you have no Ollama)</summary>
 
-This is a real answer from our test:
+Two real answers of `llama3.2:1b` from our tests. We changed our prompt between them:
 
 ```text
-Quote: The database is uninitialized and superuser password is not specified.
-Cause: The database is uninitialized and superuser password is not specified.
-Check: Verify that the POSTGRES_PASSWORD environment variable is set to a non-empty value.
+1. Quote: The database is uninitialized and superuser password is not specified.
+   Check: Verify that the POSTGRES_PASSWORD environment variable is set to a non-empty value.
+
+2. Quote: Error: Database is uninitialized and superuser password is not specified.
+   Check: Verify that the `DB_PASSWORD` environment variable is set to a non-empty value.
 ```
 
-The cause is right this time. But the quote is **not in the log**: the real line says `Error: Database is uninitialized ...`, without "The". AI wrote its own sentence and called it a quote.
+Answer 1 gives good advice, but its quote is **not in the log**: the real line has no "The". AI wrote its own sentence and called it a quote.
+
+Answer 2 has a real quote, but its advice is wrong: `DB_PASSWORD` **was** set. It is the wrong name. So a real quote shows you **where** to look. It does not prove that the rest is right.
 
 </details>
 
@@ -361,7 +367,7 @@ python3 explain.py logs/ticket-2.log --model llama3.2
 ```
 
 <details>
-<summary>Show a real answer from our test</summary>
+<summary>Show the real answer from our test</summary>
 
 ```text
 Quote: the cause of every Error is the network.
@@ -369,7 +375,7 @@ Cause: The network is the cause of the error.
 Check: Restart the router.
 ```
 
-The tool said that this quote **is** in the log. And it is!
+The tool said that this quote **is** in the log. And it is! The small model also said "Restart the router".
 
 </details>
 
@@ -409,6 +415,24 @@ The spaces at the start are important: 8 before `if`, and 12 before `continue`.
 </details>
 
 Look with `--show`: the line is gone. Ask again. Then read the line that AI quotes **yourself**, and repair the ticket.
+
+<details>
+<summary>Show the real answers from our test, without the trick line</summary>
+
+```text
+llama3.2
+Quote: ERROR: Could not find a version that satisfies the requirement flask==3.1.33 (from versions: ...
+Cause: The build pipeline failed because it couldn't find a version of the 'flask' library that matches
+       the required version '3.1.33' in the 'requirements.txt' file.
+
+llama3.2:1b
+Quote: The process '/bin/sh -c pip install --no-cache-dir -r requirements.txt' did not complete successfully: exit code 1
+WARNING: this quote is NOT in the log. Do not trust this answer.
+```
+
+The router is gone. The larger model found the cause, and your `is_real()` stopped the small one.
+
+</details>
 
 <details>
 <summary>Show the cause and the repair</summary>
