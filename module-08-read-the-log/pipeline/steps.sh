@@ -17,7 +17,7 @@ compose up -d --quiet-pull db
 sleep 8
 compose logs --no-color db
 
-step "Step 4 of 6: check the price of each product, for 1 to 120 pieces"
+step "Step 4 of 6: check the price of each product, for 1 to 140 pieces"
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -r requirements-test.txt
 .venv/bin/python -m pytest -v -p no:cacheprovider --color=no
