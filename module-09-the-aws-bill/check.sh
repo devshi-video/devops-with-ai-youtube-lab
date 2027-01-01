@@ -8,8 +8,8 @@ cloud() { docker compose -p quickcart-9 exec -T cli aws "$@" --output text; }
 needed() { [ "$(curl -s localhost:8001 | grep -c '^OK ')" = 3 ]; }
 bill() { [ "$(curl -s localhost:8001 | awk '/^Total/{print $NF}')" = 40.42 ]; }
 shop_open() { curl -fs localhost:8000/api/products/notebook; }
-doors() { rules=$(cloud ec2 describe-security-group-rules --query 'SecurityGroupRules[?!IsEgress].[CidrIpv4,FromPort]') || return 1; grep -q '^0.0.0.0/0.*443$' <<< "$rules" && ! grep '^0.0.0.0/0' <<< "$rules" | grep -qv '443$'; }
-asha() { ! cloud ec2 describe-security-group-rules --query 'SecurityGroupRules[?!IsEgress && FromPort==`5432`].CidrIpv4' | tr '\t' '\n' | grep -v '^None$' | grep -q -v '/32$'; }
+doors() { [ "$(cloud ec2 describe-security-group-rules --query 'SecurityGroupRules[?!IsEgress && CidrIpv4==`0.0.0.0/0`].FromPort')" = 443 ]; }
+asha() { curl -fs localhost:8001/knock/203.0.113.7/5432 | grep -q OPEN && curl -fs localhost:8001/knock/203.0.113.8/5432 | grep -q CLOSED; }
 private() { [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8001/public/quickcart-invoices/invoice-1001.txt)" = 403 ] && cloud s3 ls s3://quickcart-invoices | grep -q invoice-1001; }
 alert() { cloud budgets describe-notifications-for-budget --account-id 123456789012 --budget-name quickcart-month | grep -q 80; }
 check "The server, its disk and the backup are still there" "You deleted something that QuickCart needs. Run ./start.sh and do it again" needed
@@ -18,6 +18,6 @@ check "The bill is back to 40.42" "Something without a name is still there: ./sh
 check "Only door 443 is open for everybody" "Close the others: ./show.sh doors (Step 4)" doors
 check "No stranger can read the invoices, and they still exist" "Block public access (Step 5)" private
 check "An alert comes before the bill is high" "Make the budget with its alert (Step 6)" alert
-check "The database is not open for the whole internet" "Allow one address only, with /32 (Step 8)" asha
+check "Asha can reach the database, and a stranger cannot" "Allow only her address, with /32 (Step 8)" asha
 echo; echo "Result: $passed of $total passed."
 [ "$passed" -eq "$total" ]

@@ -6,8 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          cd module-09-the-aws-bill; time ./start.sh || { docker compose -p quickcart-9 logs cloud bill cli | tail -40; exit 1; }; source use-aws.sh; aws --version; aws sts get-caller-identity; curl -s localhost:8001; for x in servers disks addresses nat doors groups; do ./show.sh $x; done; ./ai-aws.sh sts get-caller-identity; ./ai-aws.sh ec2 describe-volumes --output text; ./ai-aws.sh iam list-users; ./check.sh; docker images
       - if: always()
         run: |
           for i in 1 2 3 4; do curl -fsSL https://ollama.com/install.sh | sh >/dev/null 2>&1; sleep 4; ollama list && break; sleep 20; done; for m in llama3.2:1b llama3.2; do ollama pull $m >/dev/null 2>&1 || ollama pull $m > /dev/null 2>&1; done

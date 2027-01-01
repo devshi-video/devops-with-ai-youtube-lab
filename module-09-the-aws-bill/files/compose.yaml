@@ -48,7 +48,7 @@ services:
 
   # Two places to type aws commands. Each one has only its own key, and both know only the practice cloud
   cli: &cli
-    image: amazon/aws-cli:latest
+    image: amazon/aws-cli:2.44.11
     entrypoint: ["sleep", "infinity"]
     init: true
     working_dir: /lab

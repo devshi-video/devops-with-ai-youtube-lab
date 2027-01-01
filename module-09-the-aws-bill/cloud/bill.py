@@ -2,6 +2,7 @@
 Prices: the public list of US East, January 2027, rounded. Other regions, such as Mumbai, have other prices."""
 import configparser
 import html
+import ipaddress
 import http.server
 import json
 
@@ -63,12 +64,20 @@ def public_file(bucket, key):
     if block or not any(rule["Effect"] == "Allow" and rule["Principal"] in ("*", {"AWS": "*"}) for rule in policy["Statement"]): return None
     return s3.get_object(Bucket=bucket, Key=key)["Body"].read().decode()
 
+def knock(who, port):
+    """Would the firewall of the shop server let this address in? It reads the real rules, but there is no real server behind them."""
+    ec2 = cloud(); server = next(i for r in ec2.describe_instances()["Reservations"] for i in r["Instances"] if name(i) == "quickcart-shop")
+    rules = ec2.describe_security_group_rules(Filters=[{"Name": "group-id", "Values": [g["GroupId"] for g in server["SecurityGroups"]]}])["SecurityGroupRules"]
+    fits = [r["CidrIpv4"] for r in rules if not r["IsEgress"] and r.get("CidrIpv4") and (r["IpProtocol"] == "-1" or r["FromPort"] <= int(port) <= r["ToPort"]) and ipaddress.ip_address(who) in ipaddress.ip_network(r["CidrIpv4"])]
+    return f"OPEN    {who} may use door {port}. The rule: {fits[0]}\n" if fits else f"CLOSED  {who} may not use door {port}. No rule allows it\n"
+
 class Page(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         browser = "text/html" in self.headers.get("Accept", "")
         try:
             if self.path.startswith("/public/"):
                 browser = False; found = public_file(*self.path[8:].split("/", 1)); body, code = (found, 200) if found else ("403 Forbidden: AccessDenied\n", 403)
+            elif self.path.startswith("/knock/"): browser = False; body, code = knock(*self.path[7:].split("/", 1)), 200
             else: body, code = (page() if browser else text()), 200
         except Exception as problem: body, code = f"The bill cannot read the cloud: {problem}\n", 500
         self.send_response(code); self.send_header("Content-Type", ("text/html" if browser and code == 200 else "text/plain") + "; charset=utf-8"); self.end_headers(); self.wfile.write(body.encode())
