@@ -64,6 +64,8 @@ git push -u origin highlighter
 
 Make a pull request in your copy. `Store test / store` turns red after a few minutes. Open the step **The whole log**, and scroll. That is the problem of this ticket.
 
+Now look at the button **Merge pull request**. You can still click it, although `store` is red! **Do not click it.** Your rule from Lab 7 knows only the check `tests`. You will add `store` in Step 4, when it is green for the first time.
+
 ## Warm-up. Search instead of scroll
 
 New to logs or `grep`? Do this first.
@@ -184,12 +186,23 @@ It must say `PIPELINE GREEN`. Then release:
 
 **Look as a customer once more.** Reload the store and look for the highlighter: `40 left`. Log in as **shreya** with the password **test**, and buy one. It is before 10 a.m., and Meera is happy.
 
-**Only in your own copy:** commit and push the repair. The pull request turns green. Merge it.
+**Only in your own copy:** commit and push the repair, and wait until `tests` **and** `store` are green:
 
 ```text
 git add files
 git commit -m "Give the database its password under the right name"
 git push
+```
+
+Before you merge, add the new check to your rule. GitHub accepts a check there only after it was **green once**, in the last seven days. So now is the right moment:
+
+1. In your copy, open **Settings**, **Rules**, **Rulesets**, and click `protect main`.
+2. At **Require status checks to pass**, click **Add checks**, type `store`, and choose it. `tests` stays there too.
+3. Click **Save changes**.
+
+From now on, a red `store` blocks merging, as a red `tests` does. Now merge the pull request, and go on:
+
+```text
 git switch main
 git pull
 git switch -c log-tool
@@ -474,7 +487,7 @@ git commit -m "A red pipeline shows its important lines"
 git push -u origin log-tool
 ```
 
-Make the pull request. It is green, so you see no summary. To see one, write the wrong Flask version again, push, and open **Summary** in the red run. Then correct it, push, and merge.
+Make the pull request. It is green, so you see no summary. To see one, write the wrong Flask version again, push, and open **Summary** in the red run. Look at the pull request too: this time, the red `store` **blocks merging**. Then correct it, push, and merge.
 
 ## Final result
 
@@ -509,6 +522,7 @@ To do the lab again, go to the folder above, and run `git restore module-08-read
 
 | Message | What to do |
 | --- | --- |
+| `store` is not in the list of the ruleset | The check must be green once before. Finish Step 4, wait for the green tick, then try again |
 | `Ollama does not answer` | Open a second terminal, run `ollama serve`, and leave it open |
 | `model "llama3.2" not found` or `HTTP Error 404` | Run `ollama pull llama3.2` |
 | `AI gave an answer that the program cannot read` | Small models do this sometimes. Try again, or use the larger one |
