@@ -41,7 +41,7 @@ import yaml
 jobs = yaml.safe_load(open("files/release.yml"))["jobs"]; assert jobs["live"]["environment"] == "live" and jobs["live"]["needs"] == "build" and jobs["live"]["permissions"]["packages"] == "read"
 for job in jobs.values():
     for step in job["steps"]:
-        if "run" in step and "TOKEN" not in step.get("env", {}): print(step["run"])
+        if "run" in step: print(step["run"] if "TOKEN" not in step.get("env", {}) else "./build.sh 1.4.0")      # instead of the image store
 P
 cat /tmp/release.sh; GITHUB_REF_NAME=v1.4.0 bash -e /tmp/release.sh | tee /tmp/o; tail -1 /tmp/o | grep 'RELEASE OK: version 1.4.0 is live.'
 say "do it again"; docker compose -p quickcart-11 down -v; cd ..; git restore module-11-the-friday-release; rm module-11-the-friday-release/migrations/001-gift-note.sql; [ -z "$(git status --short)" ]; cd module-11-the-friday-release; ./start.sh; no ./check.sh; buy; docker compose -p quickcart-11 down -v
