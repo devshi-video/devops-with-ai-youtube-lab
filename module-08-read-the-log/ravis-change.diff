@@ -1,0 +1,13 @@
+Title:    Same name for the password everywhere
+Author:   Ravi, yesterday, 6:40 p.m.
+Text:     The shop says DB_PASSWORD, the database says POSTGRES_PASSWORD. Two names for one password are confusing.
+          Now both are called DB_PASSWORD. I tested it on my laptop: everything works.
+
+--- a/files/compose.yaml
++++ b/files/compose.yaml
+   db:
+     image: postgres:18-alpine
+     environment:
+       POSTGRES_USER: quickcart
+-      POSTGRES_PASSWORD: ${DB_PASSWORD}
++      DB_PASSWORD: ${DB_PASSWORD}
