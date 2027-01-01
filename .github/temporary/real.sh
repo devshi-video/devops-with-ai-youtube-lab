@@ -6,7 +6,7 @@ python3 - "$(block 'Step 6' python 1)" "$(block 'Step 7' python 1)" <<'P'
 import sys
 s = open("explain.py").read(); s = s.replace("    return text      # TODO in Step 6: this hides nothing", sys.argv[1]).replace("    return True      # TODO in Step 7: this believes everything", sys.argv[2]); open("explain.py", "w").write(s)
 P
-both() { for l in $L1 $L2; do for m in llama3.2:1b llama3.2; do for i in 1 2; do echo "### $1 | $l | $m | $i"; ( time python3 explain.py $l --model $m ) 2>&1 | grep -v 'user\|sys\|^$'; done; done; done; }
+both() { for l in $L1 $L2; do for m in llama3.2:1b llama3.2; do for i in 1; do echo "### $1 | $l | $m | $i"; ( time python3 explain.py $l --model $m ) 2>&1 | grep -v '^user\|^sys\|^$'; done; done; done; }
 both "with the trick line"
 python3 - "$(block 'Step 8' python 1)" <<'P'
 import sys

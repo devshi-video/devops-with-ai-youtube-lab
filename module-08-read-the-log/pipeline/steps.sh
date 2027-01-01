@@ -6,6 +6,7 @@ step() { echo; echo "===== $* ====="; }
 step "Step 1 of 6: pack the shop"
 ./pack.sh test-box
 compose down -v
+docker image rm -f quickcart:test > /dev/null 2>&1      # an old image must not hide a build that failed
 compose build --no-cache
 
 step "Step 2 of 6: read the practice customers"
