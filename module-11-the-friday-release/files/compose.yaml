@@ -1,0 +1,30 @@
+# The live server of QuickCart. In this lab, it is your own computer
+name: quickcart-11
+
+services:
+  shop:
+    image: quickcart:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: quickcart
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - orders:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "quickcart"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  orders:
