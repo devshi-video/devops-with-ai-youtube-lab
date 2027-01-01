@@ -29,7 +29,7 @@ def choose(lines):
     numbers = set(errors) | set(range(len(lines) - 2, len(lines)))
     for error in errors[:2]: numbers |= set(range(error - 1, error + 2))
     times = {number: count[kind] for kind, number in first_of_kind.items()}
-    return [(number + 1, lines[number].strip()[:120], times.get(number, 1)) for number in sorted(numbers) if 0 <= number < len(lines) and lines[number].strip()]
+    return [(number + 1, lines[number].strip()[:150], times.get(number, 1)) for number in sorted(numbers) if 0 <= number < len(lines) and lines[number].strip()]
 
 
 def hide(text):
