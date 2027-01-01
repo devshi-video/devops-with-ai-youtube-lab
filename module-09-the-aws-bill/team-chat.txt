@@ -1,0 +1,5 @@
+Sunita, 9:40 a.m.   There is a server without a name in our cloud. Does anybody know it?
+Asha,   9:41 a.m.   Not mine. I never made a server.
+Ravi,   9:44 a.m.   Oh! That is mine. On the first of last month, I tested a bigger server for the sale. I stopped it the same evening. Stopped costs nothing, right?
+Ravi,   9:45 a.m.   The page also asked about a "NAT gateway". I clicked yes, because it was recommended. I do not need any of it. You can delete everything from that day.
+Sunita, 9:46 a.m.   Thank you. And please put your name on things next time.

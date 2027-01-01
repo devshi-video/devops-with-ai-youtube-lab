@@ -1,0 +1,6 @@
+[
+  {
+    "Notification": { "NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 90 },
+    "Subscribers": [ { "SubscriptionType": "EMAIL", "Address": "sunita@example.com" } ]
+  }
+]
