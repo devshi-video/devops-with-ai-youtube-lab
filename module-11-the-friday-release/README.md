@@ -364,7 +364,7 @@ python3 check-pipeline.py files/release.yml
 
 **Only in your own copy.** If you skipped Lab 7, read this step and go to the final result.
 
-**a. Make the lock.** On GitHub, in your copy, open **Settings**, then **Environments**, then **New environment**. Name it `live`. Tick **Required reviewers**, add yourself, and click **Save protection rules**. (This is free in public repositories.)
+**a. Make the lock.** On GitHub, in your copy, open **Settings**, then **Environments**, then **New environment**. Name it `live`. Tick **Required reviewers**, add yourself, leave **Prevent self-review** empty, and click **Save protection rules**. (This is free in public repositories.)
 
 **b. Put the pipeline in its place**, and bring your work to `main` with a pull request, as in Lab 7:
 
