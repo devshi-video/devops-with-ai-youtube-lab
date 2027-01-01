@@ -18,3 +18,6 @@ module-08-read-the-log/box/
 module-08-read-the-log/test-box/
 module-08-read-the-log/build.log
 module-09-the-aws-bill/box/
+module-10-the-terraform-plan/box/
+module-10-the-terraform-plan/live/
+module-10-the-terraform-plan/practice/
