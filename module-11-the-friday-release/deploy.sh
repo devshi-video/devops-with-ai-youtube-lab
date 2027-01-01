@@ -23,3 +23,5 @@ if start "$new" && check; then
   exit 0
 fi
 # TODO in Step 5: the check is red. What now?
+echo "The check is red, and version $new is still live."
+exit 1

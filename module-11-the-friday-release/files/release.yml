@@ -48,7 +48,7 @@ jobs:
         run: |
           ./start.sh
           ./build.sh 1.3.0
-          sed -i 's/quickcart:latest/quickcart:${VERSION}/' server/compose.yaml
+          sed -i 's/quickcart:.*/quickcart:${VERSION}/' server/compose.yaml
           echo "VERSION=1.3.0" >> server/.env
       - name: Get the image
         env:

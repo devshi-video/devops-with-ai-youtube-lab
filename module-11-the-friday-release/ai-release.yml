@@ -1,0 +1,76 @@
+# A real answer of the model llama3.2 in our test, to: "Write the release pipeline for us."
+# We only removed its last three steps. Do not use this file.
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Login to Amazon ECR
+        uses: aws-actions authenticate@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v1
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v2
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_IMAGE_TAG }}
+          tags: ${{ secrets.DOCKER_IMAGE_TAG}}:latest
+
+      - name: Tag Amazon ECR image
+        uses: aws-actions/tag-action@v2
+        with:
+          name: ${{ secrets.DOCKER_IMAGE_NAME }}
+          tag: ${{ secrets.DOCKER_IMAGE_TAG}}
+
+      - name: Pull Amazon ECR image
+        uses: aws-actions/auth-as-iam-action@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          name: ${{ secrets.DOCKER_IMAGE_NAME }}
+          tag: ${{ secrets.DOCKER_IMAGE_TAG}}:latest
+
+      - name: Create Amazon ECR repository policy
+        uses: aws-actions/configure-ecr-repository-policy-action@v2
+        with:
+          name: ${{ secrets.DOCKER_IMAGE_NAME }}
+          policy: |
+            {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "Allow all actions",
+                  "Effect": "Allow",
+                  "Action": "ecr:GetAuthorizationToken|ecr:BatchGetImage|ecr:BatchCheckLayerAvailability|ecr:PutImage|ecr:PutImage|ecr:UploadLayerPart|ecr:UploadLayerPart|ecr:DeleteRepository",
+                  "Resource": "*"
+                }
+              ]
+            }
+
+      - name: Publish Amazon ECR image
+        uses: aws-actions/put-image-action@v2
+        with:
+          name: ${{ secrets.DOCKER_IMAGE_NAME }}
+          tag: ${{ secrets.DOCKER_IMAGE_TAG}}:latest
+          registry: amazonlinux
+
