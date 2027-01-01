@@ -1,0 +1,62 @@
+# The release pipeline of QuickCart. It starts when you push a tag, for example v1.4.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency: live            # never two releases at the same time
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write        # this job may store images, and nothing else
+    defaults:
+      run:
+        working-directory: module-11-the-friday-release
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the new version with the old database
+        run: ./pipeline.sh "${GITHUB_REF_NAME#v}"
+      - name: Store the image with its version
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}      # GitHub makes this key for each run. It ends with the job
+        run: |
+          version="${GITHUB_REF_NAME#v}"; image="ghcr.io/${GITHUB_REPOSITORY,,}/quickcart:$version"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "quickcart:$version" "$image"
+          docker push "$image"
+
+  live:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: live        # GitHub waits here for your click
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        working-directory: module-11-the-friday-release
+    steps:
+      - uses: actions/checkout@v7
+      - name: A practice server with version 1.3.0
+        run: |
+          ./start.sh
+          ./build.sh 1.3.0
+          sed -i 's/quickcart:latest/quickcart:${VERSION}/' server/compose.yaml
+          echo "VERSION=1.3.0" >> server/.env
+      - name: Get the image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"; image="ghcr.io/${GITHUB_REPOSITORY,,}/quickcart:$version"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "$image"
+          docker tag "$image" "quickcart:$version"
+      - name: Release, check, and go back if it is red
+        run: ./deploy.sh "${GITHUB_REF_NAME#v}"
