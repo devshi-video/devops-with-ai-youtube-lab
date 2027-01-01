@@ -13,7 +13,8 @@ Hands-on labs for the YouTube course. Each lab has its own button. Click it to o
 | 7 | [Pricing Bug in Production - Catch a wrong price before the customers do](module-07-test-the-price/README.md) | [Make your own copy first](module-07-test-the-price/README.md#before-the-story-your-own-copy-and-the-shop) |
 | 8 | [Massive Build Logs - Find the real cause in 2,000 lines](module-08-read-the-log/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-08%2Fdevcontainer.json) |
 | 9 | [Unexpected Cloud Spending - Find the waste in the AWS bill](module-09-the-aws-bill/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-09%2Fdevcontainer.json) |
-| 10 to 16 | Coming | |
+| 10 | [Destructive Infrastructure Changes - Read the plan before the server is gone](module-10-the-terraform-plan/README.md) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devshi-video/devops-with-ai-youtube-lab?quickstart=1&devcontainer_path=.devcontainer%2Fmodule-10%2Fdevcontainer.json) |
+| 11 to 16 | Coming | |
 
 ## Set this once, before your first lab
 
@@ -59,6 +60,7 @@ Both work, and the lab steps are the same. Codespaces is the easy way, because e
 | **7** | Docker, Git and Python 3. On Ubuntu also `sudo apt install -y python3-venv` |
 | **8** | Docker and Python 3. Ollama from Module 2 for the AI steps, with saved answers if you do not have it |
 | **9** | Only Docker. No AWS account. A practice cloud runs on your computer |
+| **10** | Only Docker. Terraform runs in a container. No AWS account |
 
 Finish Module 2 first, then get the labs:
 
