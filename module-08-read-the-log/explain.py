@@ -26,9 +26,9 @@ def choose(lines):
             count[kind] = count.get(kind, 0) + 1
     errors = sorted(first_of_kind.values())[:12]
     numbers = set(errors) | set(range(len(lines) - 2, len(lines)))
-    for error in errors[:2]: numbers |= set(range(error - 2, error + 4))
+    for error in errors[:2]: numbers |= set(range(error - 1, error + 2))
     times = {number: count[kind] for kind, number in first_of_kind.items()}
-    return [(number + 1, lines[number].strip(), times.get(number, 1)) for number in sorted(numbers) if 0 <= number < len(lines) and lines[number].strip()]
+    return [(number + 1, lines[number].strip()[:160], times.get(number, 1)) for number in sorted(numbers) if 0 <= number < len(lines) and lines[number].strip()]
 
 
 def hide(text):

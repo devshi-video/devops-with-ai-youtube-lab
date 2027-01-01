@@ -12,9 +12,9 @@ step "Step 2 of 6: read the practice customers"
 while read -r name; do echo "INFO practice customer: $name"; done < pipeline/practice-customers.txt
 
 step "Step 3 of 6: start an empty database"
-echo "+ DB_PASSWORD=$DB_PASSWORD docker compose up -d db"
 compose up -d --quiet-pull db
 sleep 8
+echo "+ DB_PASSWORD=$DB_PASSWORD docker compose logs db"
 compose logs --no-color db
 
 step "Step 4 of 6: check the price of each product, for 1 to 140 pieces"
